@@ -10,6 +10,7 @@
 - Engine loops: "Racing Car Engine Sound Loops", OpenGameArt, CC0
 - Tyre skid: "Car Tire Squeal Skid Loop", OpenGameArt, CC BY 3.0
 - Crash, door and footstep sounds: "100 CC0 wood metal SFX", "sfx_breaking_and_falling", "sfx_100_v2", OpenGameArt, CC0
+- Raipur map data: © OpenStreetMap contributors, Open Database License (ODbL), https://www.openstreetmap.org/copyright. The derived map files in `public/raipur/` are under the same licence.
 - Code libraries: three.js, postprocessing, n8ao, Rapier
 
 Car names, logos and shapes of real makers belong to their owners. This copy is for private play; swap the Ferrari model before publishing or selling the game.

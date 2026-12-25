@@ -42,3 +42,9 @@ Indian setting (autos, cows, dhabas), AI characters that talk Hindi and remember
 - Automatic quality (`loop()` in main.js) steps down below 48 fps and undoes the step if it did not gain 10 %. Tests set `g.noAdapt=1`.
 - Trees beyond 40 m are drawn only where the camera looks (`veg.update(cam, view, all)`), all round in the cockpit because of the mirror.
 - The first start after a change compiles shaders and can take 25-40 s; later starts 5-15 s.
+
+## Online (25 Dec 2026)
+
+- Code: https://github.com/narentasticfantastic/open-island (private). `raw/` (639 MB of original downloads), `raipur-sample/` and the user's MP3s are not in it.
+- Live: https://open-island.vercel.app (Vercel project `open-island`, public). Publish with `tools/deploy.sh` after `npx vite build`. The upload limit is about 100 MB and the site is 96 MB.
+- The live version is Open Island only. The user wants Raipur online too once it is finished and tested.

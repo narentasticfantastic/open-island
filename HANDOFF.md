@@ -46,15 +46,18 @@ Indian setting (autos, cows, dhabas), AI characters that talk Hindi and remember
 ## Online (25 Dec 2026)
 
 - Code: https://github.com/narentasticfantastic/open-island (public). `raw/` (639 MB of original downloads), `raipur-sample/` and the user's MP3s are not in it.
-- Live: https://open-island.vercel.app (Vercel project `open-island`, public). Publish with `tools/deploy.sh` after `npx vite build`. The upload limit is about 100 MB and the site is 96 MB.
-- The live version is Open Island only. The user wants Raipur online too once it is finished and tested.
+- Live: https://open-island.vercel.app (Vercel project `open-island`, public). Publish with `tools/deploy.sh` after `npx vite build`. The upload limit is about 100 MB and the site is 99.2 MB with both maps.
+- The live version has both maps, Open Island and Raipur.
 
 
 ## Raipur map (added 25 Dec 2026, user said "Haan, daal do")
 
-- A second map, chosen in the menu row "Map". `raipur.html` loads `src/main.js?raipur`; the island page and its code are unchanged except the Map row in `src/ui.js` and two lines in `vite.config.js`.
+- A second map, chosen in the menu row "Map". `raipur.html` loads `src/main.js?raipur`; the island page and its code are unchanged except the Map row and minimap retry in `src/ui.js`, the `retry.js` import and start error text in `src/main.js`, and `vite.config.js`.
 - `src/raipur/plugin.js` makes the Raipur copy of the game: a file `src/raipur/<name>.js` replaces `src/<name>.js`, and `PATCH` edits small strings in shared files. If you change a patched line in `src/`, the dev server/build prints "Raipur: could not find ..."; fix the string in `PATCH`.
-- Map data in `public/raipur/` (OpenStreetMap, ODbL). Rebuild lanes, signals and minimap with `node src/raipur/bake-nav.mjs`.
+- Map data from OpenStreetMap (ODbL).
 - Works: left-hand traffic with signals, autos (drivable, fares with J), police, 4 races, 5 speed cameras, minimap and big map, parked bikes that fall over, crowd, lake (car or player is put back on shore), barricades at the map edge. Stars, races and best times are saved apart from the island's.
 - Tested 25 Dec 2026 in headless Chrome at 1080p: speed about the same as the island (both 22-24 fps when the Mac was busy, 56 when free, automatic quality off/on). First start can take 15-45 s.
-- `dist/` now has both maps and is about 105 MB; the Vercel upload limit noted above is about 100 MB, so it must shrink before publishing. Raipur is NOT online yet.
+- Data is packed: sources in `src/raipur/data/`, `node src/raipur/bake-nav.mjs` then `node src/raipur/pack.mjs` write `public/raipur/` (`data.pack` is 1.9 MB instead of 13 MB, checked identical).
+- Live with Raipur since 25 Dec 2026 (https://open-island.vercel.app, menu row Map). The upload is now 99.2 MB, right at the limit of about 100 MB: any new map or car needs something else made smaller first.
+- `src/retry.js` (first import in main.js, both maps): files are fetched 14 at a time, and a file that breaks, stalls for 10 s or returns 429/5xx is asked for again up to 5 times. Before it, about 1 in 4 first visits to the live site stopped at "Could not start". Tested with 20 broken files on purpose, and 6 of 6 fresh visits to the live site after publishing.
+- Small script in the `<head>` of both pages: if the first script or stylesheet fails (or the game has not started after 45 s) the page loads itself again, at most 4 times.

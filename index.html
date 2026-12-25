@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Open Island</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><link rel="stylesheet" href="/src/ui.css"></head>
+<body><canvas id="c"></canvas><div id="ui">
+<div id="hud" hidden><canvas id="mini"></canvas><div id="heat"></div><canvas id="gauge"></canvas><div id="cash"></div><div id="race"></div><div id="prompt"></div><div id="drift"></div><div id="scores"></div></div>
+<div id="toast"></div><div id="big"><b></b><span></span></div><div id="count"></div>
+<div id="load"><h1>Open Island</h1><div class="bar"><i></i></div><p id="lt">Loading</p></div>
+<div id="menu" hidden><div class="pane"><h1>Open Island</h1><p class="lead">An island of open road. Take any car, go anywhere.</p><button id="go" class="main">Drive</button><div id="opts"></div><p style="font-size:12px;opacity:.6;margin-top:14px"><a href="credits.txt" target="_blank" style="color:inherit">Credits</a></p></div><div class="keys" id="keys"></div></div>
+<div id="garage" hidden><header><h2>Garage</h2><p>Pick a car, it is brought to you straight away</p></header><div id="cars"></div><footer id="cols"></footer></div>
+<div id="map" hidden><canvas id="mc"></canvas><div class="hint">Click to set a route &nbsp; Shift + click to travel there &nbsp; Scroll to zoom &nbsp; M to close</div></div>
+</div><script type="module" src="/src/main.js"></script></body></html>

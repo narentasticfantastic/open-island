@@ -1,0 +1,15 @@
+# Credits
+
+- Italia 458 model: vicent091036, from the three.js examples (Creative Commons). Rev counter and wheel badge redrawn for this game.
+- Carmine Concept: "Car Concept", Eric Chadwick / Khronos glTF Sample Assets, CC BY 4.0
+- Titan 4x4: drcollect/collect-cars, CC BY 4.0
+- Other vehicles: vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Converted, recoloured and simplified.
+- People: Microsoft Rocketbox avatars, MIT
+- Textures and skies: Poly Haven, CC0
+- Trees: @dgreenheck/ez-tree, MIT
+- Engine loops: "Racing Car Engine Sound Loops", OpenGameArt, CC0
+- Tyre skid: "Car Tire Squeal Skid Loop", OpenGameArt, CC BY 3.0
+- Crash, door and footstep sounds: "100 CC0 wood metal SFX", "sfx_breaking_and_falling", "sfx_100_v2", OpenGameArt, CC0
+- Code libraries: three.js, postprocessing, n8ao, Rapier
+
+Car names, logos and shapes of real makers belong to their owners. This copy is for private play; swap the Ferrari model before publishing or selling the game.

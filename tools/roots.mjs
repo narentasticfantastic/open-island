@@ -1,0 +1,5 @@
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import draco3d from 'draco3dgltf';import {MeshoptDecoder} from 'meshoptimizer';
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'draco3d.decoder':await draco3d.createDecoderModule(),'meshopt.decoder':MeshoptDecoder});
+for(const f of process.argv.slice(2)){const d=await io.read(f),r=d.getRoot();const tri=n=>{let t=0;n.traverse(c=>c.getMesh()?.listPrimitives().forEach(p=>t+=(p.getIndices()?.getCount()??p.getAttribute('POSITION').getCount())/3));return t|0};
+console.log(f.split('/').pop(),'|',r.listScenes()[0].listChildren().map(n=>n.getName()+':'+tri(n)+'('+n.listChildren().map(c=>c.getName()).slice(0,16).join(',')+')').join(' ; ').slice(0,900));
+if(process.env.M)console.log(r.listMaterials().map(m=>`${m.getName()}{${m.getBaseColorFactor().map(v=>+v.toFixed(2))} m${m.getMetallicFactor()} r${m.getRoughnessFactor()} ${m.getAlphaMode()} ${m.getBaseColorTexture()?'T':''} e${m.getEmissiveFactor()} ${m.listExtensions().map(e=>e.extensionName.replace('KHR_materials_','')).join('+')}}`).join('\n'))}

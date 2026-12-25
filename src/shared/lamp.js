@@ -1,0 +1,3 @@
+import { CITY } from './layout.js';
+export const LAMP = `vec3 cityLamp(vec3 w){ if(w.y>26.||w.x<${CITY.x0 - 20}.||w.x>${CITY.x1 + 20}.||w.z<${CITY.z0 - 20}.||w.z>${CITY.z1 + 20}.) return vec3(0.); vec2 q=vec2(w.x+${-CITY.x0}.,w.z-${CITY.z0}.); vec2 c=mod(q+50.,100.)-50.; vec2 a=abs(c); float s=0.; vec2 l=abs(mod(q+12.5,25.)-12.5); float h=max(0.,${(CITY.h + 7).toFixed(1)}-w.y); float up=smoothstep(8.,4.,w.y-${CITY.h}.);
+  if(a.x>11.){ vec2 d=vec2(l.x,a.y-7.); s+=1./(1.+dot(d,d)*.030+h*h*.02); } if(a.y>11.){ vec2 d=vec2(l.y,a.x-7.); s+=1./(1.+dot(d,d)*.030+h*h*.02); } if(a.x<=11.&&a.y<=11.) s+=.35; return vec3(1.,.64,.33)*s*up*1.15; }`;

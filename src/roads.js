@@ -1,0 +1,52 @@
+import * as THREE from 'three';
+import { CITY, STRIP, rng } from './shared/layout.js';
+import { U, NOISE } from './gfx.js'; import { SURF, UNDER, UNDER_AT } from './real.js';
+// road trimming info at junctions, shared with colliders + traffic
+export function prepRoads(w) { const by = Object.fromEntries(w.roads.map(r => [r.id, r])); w.by = by; w.junc = [];
+  for (const r of w.roads) { r.s0 = 0; r.s1 = r.len; if (r.js) { const t = by[r.js[0]]; r.s0 = t.w / 2 - .8; w.junc.push([r.P[0][0], r.P[0][2], t.id, r.w]); } else if (!r.closed && r.id !== 'strip') r.s0 = CITY.half - .3; if (r.je) { const t = by[r.je[0]]; r.s1 = r.len - t.w / 2 + .8; w.junc.push([r.P.at(-1)[0], r.P.at(-1)[2], t.id, r.w]); } }
+  for (const r of w.roads) { const n = r.P.length; r.T = r.P.map((p, i) => { const a = r.P[r.closed ? (i + n - 2) % (n - 1) : Math.max(0, i-1)], b = r.P[r.closed ? (i + 1) % (n - 1) : Math.min(n-1, i+1)]; const l = Math.hypot(b[0]-a[0], b[2]-a[2]) || 1; return [(b[0]-a[0])/l, (b[2]-a[2])/l]; }); }
+}
+export function roadAt(r, s, off, o) { if (r.closed) s = ((s % r.len) + r.len) % r.len; const n = r.P.length - 1; let u = s / r.step; u = u < 0 ? 0 : u > n - .0001 ? n - .0001 : u; const i = u | 0, f = u - i, a = r.P[i], b = r.P[i+1], t = r.T[i], q = r.T[i+1]; let tx = t[0] + (q[0]-t[0])*f, tz = t[1] + (q[1]-t[1])*f; const l = Math.hypot(tx, tz); tx /= l; tz /= l; o.x = a[0] + (b[0]-a[0])*f - tz*off; o.z = a[2] + (b[2]-a[2])*f + tx*off; o.y = a[1] + (b[1]-a[1])*f; o.tx = tx; o.tz = tz; o.sl = (b[1]-a[1]) / r.step; return o; } // off>0 = right-hand side when facing +s
+
+export function buildRoads(G, w, asphalt) {
+  const pos = [], uv = [], cfg = [], mk = [], idx = [], cp = [], ci = []; const rail = { p: [], i: [], u: [] }, posts = [], o = {}, railCol = [];
+  const nearJ = (x, z, id) => { let d = 1e9; for (const j of w.junc) if (j[2] === id) d = Math.min(d, Math.hypot(j[0]-x, j[1]-z) - j[3]/2); return d; };
+  for (const r of w.roads) { const n = Math.round((r.s1 - r.s0) / 2), base = pos.length / 3, hw0 = r.w / 2, cb = cp.length / 3;
+    for (let k = 0; k <= n; k++) { const s = r.s0 + (r.s1 - r.s0) * k / n; const dj = Math.min(r.js ? s - r.s0 : 99, r.je ? r.s1 - s : 99), fl = dj < 9 ? 6 * (1 - dj/9) ** 2 : 0, hw = hw0 + fl; const m = r.closed ? THREE.MathUtils.smoothstep(nearJ(roadAt(r, s, 0, o).x, o.z, r.id), 3, 5) : dj < 12 ? 0 : 1; const sink = dj < 1.6 ? .02 : 0;
+      for (const [u, dy] of [[-hw-.55, -.34], [-hw, 0], [-hw*.5, .03], [0, .055], [hw*.5, .03], [hw, 0], [hw+.55, -.34]]) { roadAt(r, s, u, o); pos.push(o.x, o.y + dy - sink, o.z); uv.push(u, s); cfg.push(hw0, r.lanes, r.id === 'hwy' && r.P[Math.min(r.P.length-1, Math.round(s/r.step))][2] > 1150 ? 1 : 0, r.mountain ? 1 : 0); mk.push(m, dj < 12 ? 0 : 1); }
+      for (const u of [-hw, 0, hw]) { roadAt(r, s, u, o); cp.push(o.x, o.y + (u ? 0 : .055) - sink, o.z); }
+      if (k < n) { for (let q = 0; q < 6; q++) { const a = base + k*7+q, b = a+1, c = a+7, d = c+1; idx.push(a, b, c, b, d, c); } for (let q = 0; q < 2; q++) { const a = cb + k*3+q; ci.push(a, a+1, a+3, a+1, a+4, a+3); } } }
+    // guard rails where the ground falls away, on bridges and along the pass
+    for (const sd of [-1, 1]) { let run = null; for (let s = r.s0 + 14; s < r.s1 - 14; s += 2) { roadAt(r, s, sd * (hw0 + 1.05), o); const g = G.ground.at(o.x - o.tz*sd*7, o.z + o.tx*sd*7), br = r.P[Math.min(r.P.length-1, Math.round(s/r.step))][3]; const need = (br || o.y - g > 2.4) && (!r.closed || nearJ(o.x, o.z, r.id) > 12); let hold = need; if (!need) for (let q = 1; q < 6 && !hold; q++) { const o2 = roadAt(r, s + q*2, sd*(hw0+8), {}); if (o2.y - G.ground.at(o2.x, o2.z) > 2.4) hold = run != null; }
+        if (hold) { const b = rail.p.length / 3; const y = o.y, nx = -o.tz*sd, nz = o.tx*sd; const prof = [[.42, .0], [.50, -.07], [.58, .0], [.66, -.07], [.74, 0]]; for (const [h, f] of prof) { rail.p.push(o.x + nx*f, y+h, o.z + nz*f); rail.u.push(s, h); } if (run != null) for (let q = 0; q < 4; q++) { const a = b-5+q, c = b+q; rail.i.push(a, a+1, c, a+1, c+1, c); } if (Math.round(s) % 4 < 2) posts.push(o.x + nx*.1, y, o.z + nz*.1, Math.atan2(o.tx, o.tz)); if (run != null) railCol.push([run[0], run[1], run[2], o.x, y, o.z]); run = [o.x, y, o.z]; } else run = null; } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('cfg', new THREE.Float32BufferAttribute(cfg, 4)); g.setAttribute('mk', new THREE.Float32BufferAttribute(mk, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const m = G.mat(new THREE.MeshStandardMaterial({ map: asphalt.c, normalMap: asphalt.n, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, userData: { fx: 'ssr', ssr: '60.' } }), s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 cfg; attribute vec2 mk; varying vec4 vC; varying vec2 vM; varying vec2 vR; varying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=cfg; vM=mk; vR=uv; vW=position;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=position.xz/3.1; vNormalMapUv=vMapUv;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vC; varying vec2 vM,vR; varying vec3 vW; uniform float uWet,uNight,uTime; ${NOISE} ${ROADFX} ${SURF} ${UNDER} vec2 rN=vec2(0.); float rR=0.;`)
+      .replace('#include <map_fragment>', `vec3 al=texture2D(map,vMapUv).rgb; al=mix(al,texture2D(map,vMapUv.yx*.31+.2).rgb,.45); float mac=fb(vW.xz*.09); al*=1.25*(.78+.5*mac); al=mix(al,vec3(dot(al,vec3(.33))),.35); tarmac(vW.xz,length(vFogV),al,rN,rR); float au=abs(vR.x), e=fwidth(vR.x)*.8+.004;
+        float lw=vC.x/vC.y; float trk=0.; { float lx=mod(vR.x+vC.x,lw)-lw*.5; trk=exp(-pow((abs(lx)-.78)/.30,2.)); } al*=1.-.16*trk;
+        float pch=step(.74,vn(floor(vec2(vR.x*.35,vR.y*.11))+3.)); al*=1.-.18*pch*step(.0,vM.y);
+        float wear=smoothstep(.22,.55,fb(vW.xz*1.7)+.22*mac); float ln=0.; vec3 lc=vec3(.78);
+        float ed=vC.x-.35; ln=max(ln,line(au-ed,.07,e)*vM.x); float dash=smoothstep(.0,.05,abs(mod(vR.y,12.)-6.)-3.); float yl=0.;
+        if(vC.y>1.5){ float md=line(abs(vR.x)-.16,.065,e); yl=md; ln=max(ln,line(au-lw*.5-0.,.07,e)*(1.-dash)*0.); ln=max(ln,line(au-(vC.x-.35)*.5,.07,e)*(1.-dash)); } else { float solid=vC.w>.5?1.:step(.58,vn(vec2(floor(vR.y/90.),2.))); yl=mix(line(vR.x,.075,e)*(1.-dash),line(abs(vR.x)-.15,.06,e),solid)*vM.y; }
+        al=mix(al,lc,ln*wear*.92); al=mix(al,vec3(.80,.52,.07),yl*wear*.92); al=mix(al,vec3(.17,.15,.11)*(.6+.8*vn(vW.xz*3.)),smoothstep(-.25,.35,au-vC.x+(mac-.5)*.8)*vM.x*.8);
+        diffuseColor.rgb=al; float WF=smoothstep(.05,.50,uWet); float pud=puddle(vW,uWet); diffuseColor.rgb*=mix(1.,.5,max(uWet*.75,pud));`)
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(clamp(.84-.12*trk-.2*max(ln,yl)+rR,.4,1.),.17,WF*.92); roughnessFactor=mix(roughnessFactor,.04,pud);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n normal=normalize(normal+(viewMatrix*vec4(-rN.x,0.,-rN.y,0.)).xyz*(1.-.92*WF));\n normal=normalize(mix(normal,nonPerturbedNormal,max(max(pud,WF*.86),clamp(length(vFogV)*.012,0.,.85))));`)
+      .replace('#include <emissivemap_fragment>', `if(uNight>.01&&vC.z>.5){ float v=vR.y; float a=mod(v+20.,80.)-20.; float p1=pool(vec2(vR.x-7.6,a)), b=mod(v-20.,80.)-20.; float p2=pool(vec2(vR.x+7.6,b)); totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.66,.34)*max(p1,p2)*uNight*.0+diffuseColor.rgb*vec3(1.,.66,.34)*(pool(vec2(au-7.,abs(mod(v,40.)-20.)-20.))*2.6)*uNight; }`);
+    s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', 'float UA=under(vW);\n'+UNDER_AT);
+  }, 'road');
+  m.normalScale.set(.8, .8); const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.frustumCulled = false; G.scene.add(mesh);
+  const steel = G.mat(new THREE.MeshStandardMaterial({ color: 0x9aa0a4, metalness: .85, roughness: .42, side: THREE.DoubleSide }));
+  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rail.p, 3)); rg.setIndex(rail.i); rg.computeVertexNormals(); const rm = new THREE.Mesh(rg, steel); rm.castShadow = rm.receiveShadow = true; rm.frustumCulled = false; G.scene.add(rm);
+  const pg = new THREE.BoxGeometry(.09, 1.3, .13).translate(0, .15, 0), pi = new THREE.InstancedMesh(pg, steel, posts.length / 4), M = new THREE.Matrix4(); for (let i = 0; i < posts.length / 4; i++) { M.makeRotationY(posts[i*4+3]).setPosition(posts[i*4], posts[i*4+1], posts[i*4+2]); pi.setMatrixAt(i, M); } pi.frustumCulled = false; G.scene.add(pi);
+  // bridge deck + piers
+  const conc = G.mat(new THREE.MeshStandardMaterial({ color: 0x8d8a84, roughness: .9 })); const hw = w.by.hwy, bi = hw.P.map((p, i) => p[3] ? i : -1).filter(i => i >= 0); const bp = [], bix = [];
+  if (bi.length) { const a = bi[0] - 2, b = bi.at(-1) + 2; for (let i = a; i <= b; i++) { const t = hw.T[i], p = hw.P[i], h = hw.w/2 + .9; for (const [u, d] of [[-h, .22], [-h, -1.1], [-h*.6, -2.1], [h*.6, -2.1], [h, -1.1], [h, .22]]) bp.push(p[0] - t[1]*u, p[1] + d, p[2] + t[0]*u); if (i < b) for (let q = 0; q < 5; q++) { const o0 = (i-a)*6+q; bix.push(o0, o0+6, o0+1, o0+1, o0+6, o0+7); } if ((i - a) % 16 === 8) { const g0 = G.ground.at(p[0], p[2]); if (g0 < p[1] - 5) { const c = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.3, p[1] - g0 + 1, 20), conc); c.position.set(p[0], (p[1] - 1.6 + g0) / 2, p[2]); c.castShadow = c.receiveShadow = true; G.scene.add(c); const cap = new THREE.Mesh(new THREE.BoxGeometry(11, 1.3, 2.6), conc); cap.position.set(p[0], p[1] - 2.5, p[2]); cap.rotation.y = Math.atan2(t[0], t[1]); cap.castShadow = true; G.scene.add(cap); } } }
+    const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); bg.setIndex(bix); bg.computeVertexNormals(); const bm = new THREE.Mesh(bg, conc.clone()); bm.material.side = THREE.DoubleSide; G.mat(bm.material); bm.castShadow = bm.receiveShadow = true; G.scene.add(bm); }
+  return { trimesh: [new Float32Array(cp), new Uint32Array(ci)], rails: railCol };
+}
+export const ROADFX = `
+ float line(float d,float w,float e){ return smoothstep(w+e,w-e,abs(d)); }
+ float puddle(vec3 w,float wet){ float n=fb(w.xz*.13+2.); return smoothstep(.54,.62,n)*smoothstep(.15,.7,wet); }
+ float pool(vec2 d){ float r2=dot(d,d); return 62./pow(r2+30.,1.18)*.55; }`;

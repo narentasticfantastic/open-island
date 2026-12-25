@@ -45,6 +45,6 @@ Indian setting (autos, cows, dhabas), AI characters that talk Hindi and remember
 
 ## Online (25 Dec 2026)
 
-- Code: https://github.com/narentasticfantastic/open-island (private). `raw/` (639 MB of original downloads), `raipur-sample/` and the user's MP3s are not in it.
+- Code: https://github.com/narentasticfantastic/open-island (public). `raw/` (639 MB of original downloads), `raipur-sample/` and the user's MP3s are not in it.
 - Live: https://open-island.vercel.app (Vercel project `open-island`, public). Publish with `tools/deploy.sh` after `npx vite build`. The upload limit is about 100 MB and the site is 96 MB.
 - The live version is Open Island only. The user wants Raipur online too once it is finished and tested.

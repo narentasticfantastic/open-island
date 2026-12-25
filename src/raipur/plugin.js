@@ -39,7 +39,7 @@ const PATCH = {
     ["import { LAMP } from './city.js';", "import { LAMP } from './city.js'; import { RT, RPH } from './raipur/props-extra.js';"], ['const T = {', 'const T = { ...RT,'], ['const PH = {', 'const PH = { ...RPH,'], ['CITY.h + .15', '(p[5] ?? .1)'],
     ['if (+k === 0 || +k === 9) { const out = +k ? 2.85 : 1.95, h = +k ? 9 : 7;', 'for (const out of +k === 12 ? [2.3, -2.3] : +k === 13 ? [2.3] : +k === 0 ? [1.95] : []) { const h = +k ? 9.42 : 7;'] ],
   'ui.js': [
-    ["this.img.src = 'world/map.webp'", "this.img.src = 'raipur/map.webp'"], ['innerHeight/4096*this.mz*1.05', 'innerWidth/3600*this.mz*.98'], ['c.drawImage(this.img, -2048, -2048, 4096, 4096)', 'c.drawImage(this.img, -1190, -560, 3600, 1750)'],
+    ["this.img.src = 'world/map.webp'", "this.img.src = 'raipur/map.webp'"], ['innerHeight/4096*this.mz*1.05', 'innerWidth/3600*this.mz*.98'], ['c.drawImage(this.img, -2048, -2048, 4096, 4096)', 'c.drawImage(this.img, -1190, -560, 3600, 1950)'],
     ["dot(820, 300, '#fff', 'Airfield, stunt ramps', 5);", "for (const [t, x, z] of g.W.places) dot(x, z, '#fff', t, 5);"],
     ['const sx = (P.x-R+2048)/2, sz = (P.z-R+2048)/2; c.drawImage(this.img, sx, sz, R, R,', 'const sx = P.x-R+1190, sz = P.z-R+560; c.drawImage(this.img, sx, sz, R*2, R*2,'], [/#264864/g, '#3c423b'] ],
 };

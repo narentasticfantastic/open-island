@@ -4,7 +4,7 @@
 - Carmine Concept: "Car Concept", Eric Chadwick / Khronos glTF Sample Assets, CC BY 4.0
 - Titan 4x4: drcollect/collect-cars, CC BY 4.0
 - Other vehicles: vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Converted, recoloured and simplified.
-- People: Microsoft Rocketbox avatars, MIT
+- People: Microsoft Rocketbox avatars, MIT (the pupils and teachers of the school are recoloured and re-dressed for this game; they show no real person)
 - Textures and skies: Poly Haven, CC0
 - Trees: @dgreenheck/ez-tree, MIT
 - Engine loops: "Racing Car Engine Sound Loops", OpenGameArt, CC0

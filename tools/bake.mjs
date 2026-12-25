@@ -1,6 +1,6 @@
 // Bakes the island: heights, masks, roads, buildings, trees, props → public/world/*
 import fs from 'node:fs';
-import sharp from 'sharp';
+import sharp from 'sharp'; import { gzipSync } from 'node:zlib';
 import { SIZE, N, CELL, HALF, CITY, STRIP, ROADS, sampleSpline, rng, vnoise, fbm, ridged, clamp, smooth, lerp, inCity } from '../src/shared/layout.js';
 const t0 = Date.now(), log = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(1) + 's', ...a);
 const H = new Float32Array(N * N), id = (i, j) => j * N + i;
@@ -145,7 +145,7 @@ log('placed', trees.length/5, 'trees', nWild, 'wild', bld.length, 'buildings', h
 let lo = 1e9, hi = -1e9; for (const v of H) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
 const u16 = new Uint16Array(N*N); for (let i = 0; i < u16.length; i++) u16[i] = Math.round((H[i]-lo)/(hi-lo)*65535);
 fs.mkdirSync('public/world', { recursive: true });
-fs.writeFileSync('public/world/height.bin', Buffer.from(u16.buffer)); fs.writeFileSync('public/world/mask.bin', mask);
+fs.writeFileSync('public/world/height.bin', gzipSync(Buffer.from(u16.buffer), { level: 9 })); fs.writeFileSync('public/world/mask.bin', gzipSync(mask, { level: 9 })); // unpacked by src/world.js
 fs.writeFileSync('public/world/trees.bin', Buffer.from(new Float32Array(trees).buffer));
 fs.writeFileSync('public/world/world.json', JSON.stringify({ lo, hi, M, bld, houses, props, parks, ramps, roads: roads.map(r => ({ id: r.id, name: r.name, w: r.w, lanes: r.lanes, closed: !!r.closed, mountain: !!r.mountain, len: r.len, step: r.step, js: r.js, je: r.je, P: r.P.map(p => [+p[0].toFixed(2), +p[1].toFixed(3), +p[2].toFixed(2), p[3]]) })) }));
 // ---- map image

@@ -1,7 +1,7 @@
 import { Ground, buildTerrain, buildWater, tex2 } from './terrain.js';
 import { prepRoads, buildRoads } from './roads.js'; import { buildCity } from './city.js'; import { buildVeg, buildGrass } from './veg.js'; import { buildProps } from './props.js';
 export async function loadWorld(G, step = () => {}) {
-  const buf = u => fetch(u).then(r => { if (!r.ok) throw Error(u + ' ' + r.status); return r.arrayBuffer(); });
+  const buf = u => fetch(u).then(async r => { if (!r.ok) throw Error(u + ' ' + r.status); const b = await r.arrayBuffer(), h = new Uint8Array(b); return h[0] === 31 && h[1] === 139 && h[2] === 8 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; });
   step('Loading the island', .05); const [w, hb, mb, tb] = await Promise.all([fetch('world/world.json').then(r => r.json()), buf('world/height.bin'), buf('world/mask.bin'), buf('world/trees.bin')]);
   const ord = (o, f) => { const n = G.scene.children.length; const done = r => { for (const c of G.scene.children.slice(n)) c.traverse(q => { if (q.isMesh && q.renderOrder === 0 && !q.material.transparent) q.renderOrder = o; q.updateMatrixWorld?.(); }); return r; }; const r = f(); return r?.then ? r.then(done) : done(r); };
   const ground = G.ground = new Ground(hb, w); prepRoads(w);

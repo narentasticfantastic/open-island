@@ -2,7 +2,8 @@
 // run from the game folder: node src/raipur/bake-nav.mjs   (reads raipur-sample/data, writes src/raipur/data and public/raipur/map.webp; then run pack.mjs)
 import fs from 'node:fs'; import sharp from 'sharp';
 const S = new URL('../../raipur-sample/', import.meta.url), OUT = new URL('../../public/raipur/', import.meta.url), DATA = new URL('./data/', import.meta.url);
-const E = JSON.parse(fs.readFileSync(new URL('data/raipur_raw.json', S))).elements, map = JSON.parse(fs.readFileSync(new URL('public/data/map.json', S)));
+const E = JSON.parse(fs.readFileSync(new URL('data/raipur_raw.json', S))).elements; { const have = new Set(E.map(e => e.type+e.id)); for (const e of JSON.parse(fs.readFileSync(new URL('data/raipur_south.json', S))).elements) if (!have.has(e.type+e.id)) E.push(e); }
+const map = JSON.parse(fs.readFileSync(new URL('public/data/map.json', S)));
 const LAT = 21.24491, LON = 81.64313, KX = 111320 * Math.cos(LAT * Math.PI / 180), KZ = 110700, [X0, Z0, X1, Z1] = map.bounds, TOWER = map.tower, pr = p => [(p.lon - LON) * KX, -(p.lat - LAT) * KZ];
 // same smoothing and widths as raipur-sample/tools/bake.mjs, so lanes sit exactly on the drawn asphalt
 const bulge = p => { const dx = p[0] - TOWER[0], t = Math.max(0, 1 - (dx / 52) ** 2) ** 2; const mid = TOWER[1] + dx * .255; return Math.abs(p[1] - mid) < 16 && t > 0 ? [p[0], p[1] + Math.sign(p[1] - mid) * 5.2 * t] : p; };

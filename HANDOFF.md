@@ -58,6 +58,17 @@ Indian setting (autos, cows, dhabas), AI characters that talk Hindi and remember
 - Works: left-hand traffic with signals, autos (drivable, fares with J), police, 4 races, 5 speed cameras, minimap and big map, parked bikes that fall over, crowd, lake (car or player is put back on shore), barricades at the map edge. Stars, races and best times are saved apart from the island's.
 - Tested 25 Dec 2026 in headless Chrome at 1080p: speed about the same as the island (both 22-24 fps when the Mac was busy, 56 when free, automatic quality off/on). First start can take 15-45 s.
 - Data is packed: sources in `src/raipur/data/`, `node src/raipur/bake-nav.mjs` then `node src/raipur/pack.mjs` write `public/raipur/` (`data.pack` is 1.9 MB instead of 13 MB, checked identical).
-- Live with Raipur since 25 Dec 2026 (https://open-island.vercel.app, menu row Map). The upload is now 99.2 MB, right at the limit of about 100 MB: any new map or car needs something else made smaller first.
+- Live with Raipur since 25 Dec 2026 (https://open-island.vercel.app, menu row Map). The upload is 96.6 MB (26 Dec 2026, after packing the island's height and mask files with gzip), close to the limit of about 100 MB: any new map or car needs something else made smaller first.
 - `src/retry.js` (first import in main.js, both maps): files are fetched 14 at a time, and a file that breaks, stalls for 10 s or returns 429/5xx is asked for again up to 5 times. Before it, about 1 in 4 first visits to the live site stopped at "Could not start". Tested with 20 broken files on purpose, and 6 of 6 fresh visits to the live site after publishing.
 - Small script in the `<head>` of both pages: if the first script or stylesheet fails (or the game has not started after 45 s) the page loads itself again, at most 4 times.
+
+## Holy Cross School, Byron Bazar (added 26 Dec 2026, on the Raipur map)
+
+- User's wish: the real school, walk in, enter one classroom, with principal, teachers, big and small children as NPCs. Place name in the game: "Holy Cross School".
+- `src/raipur/school.js`: the whole building in code, in local metres (s along the road, t into the grounds; `at(s,t)` gives map x,z). One shader draws all surfaces, the number in `M` picks the pattern. Colliders are made next to the shapes with `C(...)`. Two yellow posts in the gate keep cars out.
+- `src/raipur/school-people.js`: 87 people, moved on the graphics card from baked bone matrices; places and walking rounds are at the "who is where" part; the principal and teachers say a line when the player comes close.
+- Rebuild the people: `node tools/school-people.mjs [kind]`, then `python3 tools/school-paint.py [kind]` (needs the Rocketbox originals in `raw/people/`, not in git). The dev server must be restarted when a new file appears in `public/`.
+- From photos: street front, gate, courtyard, stage, classroom look. Guessed: exact sizes, inner layout, far end of the old wing, which room the classroom is. Upper floors are not enterable. All characters are invented; no photo is part of the game.
+- The map now reaches z = 1330 in the south. Extra OpenStreetMap data is `raipur-sample/data/raipur_south.json` (not in git); `raipur-sample/tools/bake.mjs`, then `bake-nav.mjs` and `pack.mjs`.
+- Tested 26 Dec 2026 in headless Chrome: on foot from the street through gate, court, verandah, into the classroom and out, up on the stage; a car at full throttle stops at the posts; day, golden hour, night; 60-80 fps at 1080p on the M4.
+- Photo mode (P) now also updates people while the camera flies.

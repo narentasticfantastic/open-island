@@ -4,6 +4,7 @@ import * as THREE from 'three'; import { FBXLoader } from 'three/examples/jsm/lo
 const LIST = ['Business_Male_01', 'Female_Adult_05', 'Female_Adult_02', 'Male_Adult_04', 'Male_Adult_06', 'Male_Adult_08'], FW = 20, FI = 8, FR = FW+FI, CAP = 64, FAR = 160;
 const man = new THREE.LoadingManager(); man.setURLModifier(u => /\.tga$/i.test(u) ? 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==' : u);
 // the player comes from the game's own people file; everybody else is this crowd
+const sleepy = g => new Promise(r => { const f = () => g.sharp0 ? r() : setTimeout(f, 500); f(); }); // after the ground pictures
 export class People extends Base {
   constructor(game) { super(game); this.max = 18; }
   async init(step) { await super.init(step); this.all = []; this.kinds = []; }
@@ -11,7 +12,7 @@ export class People extends Base {
   // the street and the school come side by side; if something does not arrive it is asked for again, so the city never stays empty
   async later() { const W = this.g.W, r = this.g.G.renderer, G = this.g.G, again = async (what, f) => { for (let i = 1; ; i++) try { return await f(); } catch (e) { console.warn('people', what, i, e); if (i > 7) return null; await new Promise(q => setTimeout(q, Math.min(15000, 1500*i))); } };
     const st = again('street', () => this.load(W.map, W.field, W.ways)), sc = again('school', () => schoolPeople(G)).then(s => { this.school = s; }); await Promise.all([st, sc]); if (this.school && this.fa) this.school.street(this.T, this.fa, W.places); await r.compileAsync(G.scene, G.camera).catch(() => {}); this.here = 1;
-    if (!PHONE && !RAW) { await this.g.carsIn; await this.finer().catch(e => console.warn('people, finer models', e)); } }
+    if (!PHONE && !RAW) (async () => { await this.g.carsIn; await sleepy(this.g); await this.finer(); })().catch(e => console.warn('people, finer models', e)); }
   // computers then get the full models in place of the light ones
   async finer() { const G = this.G, rest = () => new Promise(r => setTimeout(r, 30)), made = []; await MS.ready; for (const q of await this.bake(rest)) { await rest(); made.push(this.build(G, await q)); } await G.renderer.compileAsync(G.scene, G.camera).catch(() => {}); const old = this.kinds; this.kinds = made; for (const k of old) for (const m of [k.near, k.far]) { G.scene.remove(m); m.geometry.dispose(); m.dispose(); } for (const k of old) k.free(); this.fine = 1; }
   // from the original models (computer)

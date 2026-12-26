@@ -1,6 +1,6 @@
-# Open Island
+# CG Verse
 
-A realistic open-world driving game that runs in the browser (three.js, Rapier).
+A realistic open-world game set in Raipur, Chhattisgarh. It runs in the browser on laptops and phones (three.js, Rapier).
 
 ```
 npm install

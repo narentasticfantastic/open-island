@@ -6,7 +6,7 @@ export const AUTOS = { autoY: [[.60,.36,.012], [.013,.013,.014]], autoG: [[.012,
 for (const n in AUTOS) SPEC[n] = { m: 520, kw: 17, top: 78, f: 0, mu: .98, hz: 1.7, tr: .12, name: 'Auto Rickshaw', cls: 'Auto', snd: .78, cg: .34, df: 0, price: 0 };
 const I = new THREE.Matrix4(), w = (x, z) => ({ p: [x, .21, z], r: .21, w: .11 });
 export class Fleet extends Base {
-  async init(step) { await super.init(step); const wh = autoWheel(), gl = autoGlass();
+  async init(step, first) { await super.init(step, first); const wh = autoWheel(), gl = autoGlass();
     for (const n in AUTOS) { const b = autoBody(AUTOS[n][1]), o = { body: [b, I], glass: [gl, I], wheel: [wh, I] }; this.lod[n] = this.mkLod(n, o); this.lod2[n] = this.mkLod(n, { body: [this.far(b, 1300, .03), I], glass: [gl, I], wheel: [this.far(wh, 110, .1), I] });
       this.meta[n] = { name: n, box: [-.70, 0, -1.44, .70, 1.78, 1.24], color: AUTOS[n][0], wheels: { fl: w(.40, .95), fr: w(-.40, .95), rl: w(.54, -.95), rr: w(-.54, -.95) }, vis: { fl: w(0, .95), fr: w(0, .95), rl: w(.54, -.95), rr: w(-.54, -.95) } }; ALL.push(n); } }
   // three wheels to look at, four for the physics

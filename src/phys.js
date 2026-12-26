@@ -1,6 +1,6 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import { CITY, STRIP, N, HALF, SIZE, inCity } from './shared/layout.js';
-export const GR = { stat: 0x0001_ffff, terr: 0x0002_ffff, car: 0x0004_ffff, prop: 0x0008_ffff, ped: 0x0010_ffff, wheel: (0xffff << 16) | (0x0001 | 0x0008 | 0x0004), cam: (0xffff << 16) | 0x0001, foot: (0xffff << 16) | (0x0001 | 0x0004), solid: (0xffff << 16) | (0x0001 | 0x0004) };
+export const GR = { stat: 0x0001_ffff, terr: 0x0002_ffff, car: 0x0004_ffff, prop: 0x0008_ffff, ped: 0x0010_ffff, wheel: (0xffff << 16) | (0x0001 | 0x0008), cam: (0xffff << 16) | 0x0001, foot: (0xffff << 16) | (0x0001 | 0x0004), solid: (0xffff << 16) | (0x0001 | 0x0004) };
 const CS = 40; let Rdy; export const initPhys = () => Rdy ||= RAPIER.init();
 const V = (x, y, z) => ({ x, y, z }), qy = a => ({ x: 0, y: Math.sin(a/2), z: 0, w: Math.cos(a/2) });
 export class Phys {
@@ -24,5 +24,7 @@ export class Phys {
   floor(x, y, z, body) { const d = this.cast(x, y, z, 0, -1, 0, 60, GR.foot, body), a = d < 60 ? y-d : -1e9; return inCity(x, z) ? a : Math.max(a, this.g.at(x, z)); }
   prop(o, v) { const [r, hh, m] = o.ph, b = this.w.createRigidBody(this.R.RigidBodyDesc.dynamic().setTranslation(o.x, o.y+hh, o.z).setRotation(qy(o.r)).setLinearDamping(.1).setAngularDamping(.5).setCcdEnabled(true)); this.w.createCollider((r < .2 && hh > 1 ? this.R.ColliderDesc.cylinder(hh, r) : this.R.ColliderDesc.cuboid(r, hh, r)).setMass(m).setFriction(.6).setRestitution(.2).setCollisionGroups(GR.prop), b); if (v) { b.setLinvel(V(v.x*.7, 1.2+Math.hypot(v.x, v.z)*.07, v.z*.7), true); const c = Math.cos(o.r), s = Math.sin(o.r); b.setAngvel(V(v.z*.12, (Math.random()-.5)*3, -v.x*.12), true); } return b; }
   remove(b) { this.w.removeRigidBody(b); }
-  step(dt, sub) { this.acc = Math.min(this.acc + dt, .05); let n = 0; while (this.acc >= 1/120) { sub(1/120); this.w.step(this.ev); this.acc -= 1/120; n++; } return n; }
+  step(dt, sub) { this.acc = Math.min(this.acc + dt, .05); let n = 0, left = Math.floor(this.acc*120+1e-6); while (left > 0) { sub(1/120, left--); this.w.step(this.ev); this.acc = Math.max(0, this.acc-1/120); n++; } return n; }
+  // scripted bodies travel evenly over the small steps of a frame; done in one jump they would hit like a train
+  glide(b, p, q, left) { const c = b.translation(), k = 1/left; b.setNextKinematicTranslation({ x: c.x+(p.x-c.x)*k, y: c.y+(p.y-c.y)*k, z: c.z+(p.z-c.z)*k }); if (!q) return; const r = b.rotation(), s = r.x*q.x+r.y*q.y+r.z*q.z+r.w*q.w < 0 ? -1 : 1; let x = r.x+(q.x*s-r.x)*k, y = r.y+(q.y*s-r.y)*k, z = r.z+(q.z*s-r.z)*k, w = r.w+(q.w*s-r.w)*k; const l = Math.hypot(x, y, z, w) || 1; b.setNextKinematicRotation({ x: x/l, y: y/l, z: z/l, w: w/l }); }
 }

@@ -11,7 +11,7 @@ const PATCH = {
     ["...s.save }; delete this.save.shown;", "...s.save }; Object.assign(this.save, { stars: [], cams: {}, best: {}, ...this.save.raipur }); delete this.save.raipur; delete this.save.shown;"],
     ['const { shown, ...sv } = this.save; localStorage.openIsland = JSON.stringify({ save: sv, opt: this.opt });', "const { shown, stars, cams, best, ...sv } = this.save; let o = {}; try { o = JSON.parse(localStorage.openIsland || '{}').save || {}; } catch {} localStorage.openIsland = JSON.stringify({ save: { ...o, ...sv, raipur: { stars, cams, best } }, opt: this.opt });"],
     ['this.nav.pts.filter(p => Math.hypot(p[2]+300, p[3]-900) < 60 && !p[0].conn).sort((a, b) => Math.hypot(a[2]+302, a[3]-925)-Math.hypot(b[2]+302, b[3]-925))[0]', 'this.nav.start()'],
-    ['this.player.put(st.x+2.5, st.y+.2, st.z, sa)', 'this.player.put(st.x+st.tz*2.4, st.y+.3, st.z-st.tx*2.4, sa)'], ['open-island-', 'raipur-'] ],
+    ['this.player.put(st.x+2.5, st.y+.2, st.z, sa)', 'this.player.put(st.x+st.tz*2.4, st.y+.3, st.z-st.tx*2.4, sa)'], ['open-island-', 'cg-verse-'] ],
   'gfx.js': [["import { LAMP } from './shared/lamp.js';", "import { LAMP, LAMPTEX } from './shared/lamp.js';"], ['export const U = {', 'export const U = { tLamp: LAMPTEX,']],
   'real.js': [['uNight: U.uNight, uTime: U.uTime });', 'uNight: U.uNight, uTime: U.uTime, tLamp: U.tLamp });']],
   'player.js': [['? 8 : g.ground.at(x, z)', '? 0 : g.ground.at(x, z)'], ['? 8.3 :', '? .3 :'], ['? 8.35 :', '? .35 :'],
@@ -38,10 +38,6 @@ const PATCH = {
     ['.translate(-2.5,5.7,0)', '.translate(2.5,5.7,0)'], ['bx(.34,1.02,.26,-4.4,5.6,0,DK)', 'bx(.34,1.02,.26,4.4,5.6,0,DK)'], ['bx(.6,1.3,.03,-4.4,5.6,-.12,', 'bx(.6,1.3,.03,4.4,5.6,-.12,'], ['[[-4.4, 5.6, .14]', '[[4.4, 5.6, .14]'],
     ["import { LAMP } from './city.js';", "import { LAMP } from './city.js'; import { RT, RPH } from './raipur/props-extra.js';"], ['const T = {', 'const T = { ...RT,'], ['const PH = {', 'const PH = { ...RPH,'], ['CITY.h + .15', '(p[5] ?? .1)'],
     ['if (+k === 0 || +k === 9) { const out = +k ? 2.85 : 1.95, h = +k ? 9 : 7;', 'for (const out of +k === 12 ? [2.3, -2.3] : +k === 13 ? [2.3] : +k === 0 ? [1.95] : []) { const h = +k ? 9.42 : 7;'] ],
-  'ui.js': [
-    ["this.img.src = 'world/map.webp'", "this.img.src = 'raipur/map.webp'"], ['innerHeight/4096*this.mz*1.05', 'innerWidth/3600*this.mz*.98'], ['c.drawImage(this.img, -2048, -2048, 4096, 4096)', 'c.drawImage(this.img, -1190, -560, 3600, 1950)'],
-    ["dot(820, 300, '#fff', 'Airfield, stunt ramps', 5);", "for (const [t, x, z] of g.W.places) dot(x, z, '#fff', t, 5);"],
-    ['const sx = (P.x-R+2048)/2, sz = (P.z-R+2048)/2; c.drawImage(this.img, sx, sz, R, R,', 'const sx = P.x-R+1190, sz = P.z-R+560; c.drawImage(this.img, sx, sz, R*2, R*2,'], [/#264864/g, '#3c423b'] ],
 };
 const patched = (name, code, warn) => { for (const [a, b] of PATCH[name] || []) { const ok = typeof a === 'string' ? code.includes(a) : a.test(code); if (!ok) { warn(`Raipur: could not find "${String(a).slice(0, 90)}" in src/${name}`); continue; } code = typeof a === 'string' ? code.split(a).join(b) : code.replace(a, () => b); } return code; };
 export default function raipur() { return { name: 'raipur-map', enforce: 'pre',

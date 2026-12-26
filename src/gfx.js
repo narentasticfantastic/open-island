@@ -1,6 +1,7 @@
+import { TOUCH } from './device.js';
 import * as THREE from 'three';
 import { CSM } from 'three/examples/jsm/csm/CSM.js';
-import { EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, Effect, EffectAttribute, BlendFunction } from 'postprocessing';
+import { FXAAEffect, EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, Effect, EffectAttribute, BlendFunction } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao'; import { LAMP } from './shared/lamp.js'; import { RU, SSR, SSR_AT, PROBE, PROBE_AT, SSS, AirPass, oneSun } from './real.js';
 
 // uniforms shared by every material in the world
@@ -57,6 +58,8 @@ export class Gfx {
         float hz=exp(-max(n.y,0.)*14.)*uFogK.w; c=mix(c,mix(uFogA,uFogB,pow(max(s,0.),6.)),clamp(hz,0.,1.)); gl_FragColor=vec4(c,1.); }` });
     const s = this.sky = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m); s.frustumCulled = false; s.renderOrder = 10; this.scene.add(s);
   }
+  // only the sky in use is loaded at the start, the others when they are asked for
+  need(mood) { const k = P[mood].sky; return this.skies[k] ? null : (this.skq ||= {})[k] ||= this.loadSky(k).finally(() => { delete this.skq[k]; }); }
   async loadSky(k) {
     const [img, env, info] = await Promise.all([new THREE.TextureLoader().loadAsync(`sky/${k}.webp`), fetch(`sky/${k}.env`).then(r => r.arrayBuffer()), fetch(`sky/${k}.json`).then(r => r.json())]);
     img.wrapS = THREE.RepeatWrapping; img.generateMipmaps = false; img.minFilter = THREE.LinearFilter; img.colorSpace = THREE.NoColorSpace; this.renderer.initTexture(img);
@@ -74,13 +77,15 @@ export class Gfx {
     class Expo extends Effect { constructor() { super('Expo', `uniform float e; void mainImage(const in vec4 c,const in vec2 uv,out vec4 o){ o=vec4(clamp(c.rgb,0.,90.)*e,c.a); }`, { uniforms: new Map([['e', new THREE.Uniform(1)]]) }); } }
     this.blur = new Blur(); this.grade = new Grade(); this.expo = new Expo(); this.bloom = new BloomEffect({ mipmapBlur: true, intensity: .55, luminanceThreshold: 1.15, luminanceSmoothing: .5, radius: .72 });
     
-    this.final = new EffectPass(this.camera, this.blur, this.expo, this.bloom, new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }), this.grade); c.addPass(this.final);
+    this.final = new EffectPass(this.camera, this.blur, this.expo, this.bloom, new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }), this.grade); c.addPass(this.final); this.aa = new EffectPass(this.camera, new FXAAEffect()); c.addPass(this.aa); this.smooth(false);
   }
+  // edge smoothing for the light version; whichever pass comes last draws to the screen
+  smooth(on) { this.aa.enabled = on; this.aa.renderToScreen = on; this.final.renderToScreen = !on; }
   setQuality(q) {
-    this.quality = q; const o = { low: [1, 1024, 0, 0, 200], medium: [1.15, 2048, 2, 1, 300], high: [1.5, 2048, 2, 1, 420], ultra: [2, 4096, 4, 1, 600] }[q]; this.maxPR = o[0]; this.composer.multisampling = o[2]; this.composer.outputBuffer.dispose(); this.composer.outputBuffer.samples = 0; this.ao.enabled = !!o[3]; this.ao.configuration.halfRes = q !== 'ultra';
+    this.quality = q; const o = { low: [TOUCH ? 3 : 1, 1024, 0, 0, TOUCH ? 130 : 200], medium: [TOUCH ? 3 : 1.15, 2048, 2, 1, 300], high: [TOUCH ? 3 : 1.5, 2048, 2, 1, 420], ultra: [2, 4096, 4, 1, 600] }[q]; this.maxPR = o[0]; this.composer.multisampling = o[2]; this.composer.outputBuffer.dispose(); this.composer.outputBuffer.samples = 0; this.ao.enabled = !!o[3]; this.ao.configuration.halfRes = q !== 'ultra';
     this.csm.maxFar = o[4]; this.csm.shadowMapSize = o[1]; for (const l of this.csm.lights) { l.shadow.mapSize.set(o[1], o[1]); l.shadow.map?.dispose(); l.shadow.map = null; } this.csm.updateFrustums(); this.scale = 1; this.slow = 1; this.resize();
   }
-  resize() { const w = innerWidth, h = innerHeight; this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); const mp = { low: 1.0, medium: 1.5, high: 2.1, ultra: 3.6 }[this.quality] || 2; const pr = Math.min(devicePixelRatio, this.maxPR || 1.4, Math.sqrt(mp*1e6/(w*h))) * this.scale; this.renderer.setPixelRatio(pr); this.composer.setSize(w, h); this.csm.updateFrustums(); }
+  resize() { const w = innerWidth, h = innerHeight; this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); const mp = (TOUCH ? { low: .8, medium: 1.05, high: 1.5, ultra: 2 } : { low: 1.0, medium: 1.5, high: 2.1, ultra: 3.6 })[this.quality] || 2; const pr = Math.min(devicePixelRatio, this.maxPR || 1.4, Math.sqrt(mp*1e6/(w*h))) * this.scale; this.renderer.setPixelRatio(pr); this.composer.setSize(w, h); this.csm.updateFrustums(); }
   setSun(dir, col, inten) { this.csm.lightDirection.copy(dir).negate(); for (const l of this.csm.lights) { l.color.copy(col); l.intensity = inten; } }
   render(dt) { const cam = this.camera; cam.updateMatrixWorld(); const VP = this.VP ||= new THREE.Matrix4(), bu = this.blur.uniforms; VP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); bu.get('cIV').value.copy(VP).invert(); bu.get('cPV').value.copy(U.uPVP.value); { const S = this.csm, tn = this.soft || .02; for (const l of S.lights) { const q = l.shadow.camera; l.shadow.radius = (q.far-q.near)*tn/(q.right-q.left); } } U.uCamW.value.copy(cam.matrixWorld); U.uEye.value.copy(cam.position); this.csm.update(); { const f = this.fr = (this.fr || 0)+1; this.csm.lights.forEach((l, i) => { l.shadow.autoUpdate = false; l.shadow.needsUpdate = i === 0 || (i === 1 ? f%(2*(this.slow || 1)) === 0 : f%(4*(this.slow || 1)) === 1) || f < 6 || !!this.cut; }); this.cut = 0; } this.renderer.info.reset(); this.composer.render(dt); U.uPVP.value.copy(VP); }
 }

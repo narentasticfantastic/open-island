@@ -1,4 +1,15 @@
-# Open Island: handoff (25 Dec 2026)
+# CG Verse (was Open Island): handoff (26 Dec 2026)
+
+## Now (26 Dec 2026, read this first; older sections below describe how it was before)
+
+- The game is called **CG Verse** and has one map, Raipur. `index.html` is the game, `raipur.html` only forwards to it. `island.html` and the island's `src/` files are kept but not built.
+- Same link for laptop and phone; `src/device.js` decides (`PHONE`, `TOUCH`). Touch buttons `src/touch.js`, vibration `haptic()`, small phone files in `public/m/` made by `tools/phone-assets.mjs`, `phone-cars.mjs`, `phone-crowd.mjs` (run again after changing a source file).
+- Driving: arcade steering `arc` in `src/car.js`; `tame()` there limits spin, lift and speed jumps so that cars are not thrown about.
+- Talking: E or the Talk button. Lines in `src/lines.js`, logic in `src/talk.js`. Every line is a recording in `public/voice/`, made on the Mac with the free Kokoro voice model: after changing a line run `tools/voices.mjs`. No paid tools (user's rule). Sounds: `tools/sounds.py`, sources in CREDITS.md.
+- Loading: the menu needs 12.6 MB on a phone and 24.5 MB on a laptop. Physics engine is a separate wasm file and unused tree pictures are removed (both in `vite.config.js`); other cars, crowd and voices arrive while the menu is open (`Fleet.need`, `Fleet.later`). `warm()` in `src/retry.js` starts big files early.
+- Test: `node tools/phone.mjs script outdir url 844x390 4 3` (phone, 4 times slower processor, `NET=20` = 20 Mbit) and `node tools/shot.mjs script outdir url 1920x1080`.
+- **Do not run many tests against the live link.** On 26 Dec 2026 Vercel answered this Mac with a "Security Checkpoint" (HTTP 403, `x-vercel-mitigated: challenge`) after a series of speed tests; downloads were slow before that (0.1 to 0.4 MB/s). Test the built `dist/` locally with `serve.mjs`.
+- Never tested: a real phone, vibration on iPhone.
 
 Realistic open-world driving game (three.js, WebGL2, Rapier physics). Play: double-click `Play.command` (serves `dist/` on port 4200 and opens Chrome).
 

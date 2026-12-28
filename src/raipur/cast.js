@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 // The six people one can play. All are invented. Their figures are the same free models as the crowd (Microsoft Rocketbox, MIT),
 // given other clothes, skin and hair here, while they are loaded, so no extra pictures have to be downloaded.
 import { SPEC } from '../car.js'; import { haptic, TOUCH } from '../device.js';
@@ -15,7 +16,9 @@ const canvas = img => { const c = document.createElement('canvas'), w = c.width 
 const isSkin = (r, g, b) => st(1.16, 1.30, r/Math.max(g, 1))*st(1.04, 1.14, g/Math.max(b, 1))*st(105, 150, r);
 // which threads of the old picture get the new colour: 0 anything that is not skin, 1 strong red, 2 blue or bluish white, 3 grey and dark cloth, 4 pale cloth, 5 bare legs too, 6 jeans, 7 the reddish shirt
 const PICK = [(r, g, b, s) => 1-s, (r, g, b) => st(1.7, 2.2, r/Math.max(g, 1)), (r, g, b) => st(1.0, 1.05, b/Math.max(r, 1)), (r, g, b, s) => (1-s)*(1-st(1.35, 1.6, r/Math.max(b, 1)))*(1-st(1.25, 1.5, b/Math.max(r, 1))), (r, g, b, s) => (1-s)*st(90, 130, g), () => 1, (r, g, b) => st(1.02, 1.12, b/Math.max(r, 1)), (r, g, b, s) => st(1.35, 1.55, r/Math.max(b, 1))];
-export function dress(m, body, head, op) { const C = CAST.find(c => c.m === m); if (!C || C.done) return; C.done = 1;
+export function dress(m, body, head, op) { const C = CAST.find(c => c.m === m); if (!C || C.done) return; C.done = 1; paint(C, body, head, op); }
+// new clothes, skin and hair on the pictures of a figure
+export function paint(C, body, head, op) {
   { const [c, x, w, h, D] = canvas(body.image), d = D.data, W = C.wear.map(([R, col, k = 0, flat]) => ({ R, c: hex(col), f: PICK[k], flat, s: 0, n: 0 })); // how bright the old cloth is on average, so that only its folds are kept
     const each = f => { for (let y = 0, i = 0; y < h; y++) { const v = y/h; for (let q = 0; q < w; q++, i += 4) f(q/w, v, i); } }, lum = i => d[i]*.3+d[i+1]*.59+d[i+2]*.11;
     each((u, v, i) => { if (i%28) return; const s = isSkin(d[i], d[i+1], d[i+2]); if (lum(i) < 9) return; for (const o of W) if (u >= o.R[0] && u < o.R[2] && v >= o.R[1] && v < o.R[3] && o.f(d[i], d[i+1], d[i+2], s) > .5) { o.s += lum(i); o.n++; } }); for (const o of W) o.a = o.n ? o.s/o.n : 128;
@@ -37,3 +40,6 @@ export function perks(g) { g.choose ||= (k, ride) => choose(g, k, ride); g.perk 
 // ---- the screen with the six cards
 export function screen(ui, el) { const g = ui.g, cur = who(g.save.who).k; el.querySelector('#who').innerHTML = CAST.map(c => `<button data-k="${c.k}" class="${c.k === cur ? 'on' : ''}"><img src="cast/${c.k}.webp" alt="" decoding="async"><span class="tx"><small>${c.role}</small><b>${c.name}</b><span>${c.say}</span><em>Starts with ${c.car === 'plane' ? 'a plane' : c.car === 'autoY' ? 'an auto' : c.car === 'cycle' ? 'a cycle' : c.car === 'moto' ? 'a motorbike' : 'the '+SPEC[c.car].name}</em></span></button>`).join('');
   el.querySelector('#who').onclick = async e => { const b = e.target.closest('button'); if (!b || g.casting) return; haptic.tick(); el.querySelectorAll('#who button').forEach(q => q.classList.toggle('on', q === b)); b.classList.add('wait'); try { await choose(g, b.dataset.k); } catch (q) { console.warn('cast', q); } b.classList.remove('wait'); if (!el.hidden) ui.toggleCast(); }; }
+
+// a person of the city in a uniform: the same figure with pictures of its own
+export function outfit(p, C) { const M = new Map(), own = t => { const k = document.createElement('canvas'); k.width = t.image.width; k.height = t.image.height; k.getContext('2d').drawImage(t.image, 0, 0); const c = new THREE.CanvasTexture(k); c.flipY = t.flipY; c.colorSpace = t.colorSpace; c.anisotropy = t.anisotropy; c.wrapS = t.wrapS; c.wrapT = t.wrapT; return c; }; p.obj.traverse(q => { if (!q.isMesh) return; const f = m => { if (M.has(m)) return M.get(m); const n = m.clone(); n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = m.customProgramCacheKey; n.defines = m.defines; n.userData = m.userData; n.map = own(m.map); M.set(m, n); return n; }; q.material = Array.isArray(q.material) ? q.material.map(f) : f(q.material); }); let b, h; for (const [m, n] of M) if (!m.alphaTest) { if (m.roughness > .7) b = n.map; else h = n.map; } if (b && h) paint(C, b, h, null); }

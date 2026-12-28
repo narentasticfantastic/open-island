@@ -3,7 +3,7 @@
 // Everybody is in charge of their own car and body: they are simulated at home, sent about 20 times a second, and shown on the other side
 // a moment later (see Mate.pose). Traffic and people on the street are not shared.
 import * as THREE from 'three'; import { Ent } from './fleet.js'; import { SPEC } from './car.js'; import { PLAYER } from './people.js'; import { PHONE, TOUCH, haptic } from './device.js';
-const V = 1, MAX = 4, SIZE = 56, COL = ['#59d8ff', '#8ee06a', '#ff8fc7'], cl = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), fin = Number.isFinite;
+const V = 2, MAX = 4, SIZE = 56, COL = ['#59d8ff', '#8ee06a', '#ff8fc7'], cl = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), fin = Number.isFinite;
 const APP = 'b7e41f6c2d', fmt = t => `${t/60|0}:${(t%60).toFixed(2).padStart(5, '0')}`, $ = q => document.querySelector(q);
 const word = (s, n) => String(s ?? '').replace(/[\p{C}<>]/gu, '').replace(/\s+/g, ' ').trim().slice(0, n);
 const code = () => { const A = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(12)); return [...r].map(v => A[v%A.length]).join(''); };

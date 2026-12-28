@@ -16,7 +16,7 @@
   - Joining again within 2 seconds of leaving the same room is ignored by the library for about a minute, so `rejoin()` waits 2 s first.
   - A change to the packet or messages needs a new `V` in `src/net.js` (old pages then ask to reload).
   - Test: `node tools/two.mjs script outdir [url] [players]` (A = computer, B and C = phone, one Mac; `SMALL=1` = small pictures). Tested only this way, never yet over two different internet connections.
-  - Part 2 (not approved): shared traffic and police, sitting in one car, voice chat.
+  - Part 2 (28 Dec 2026, approved): sitting in one car, voice chat, chor police, cricket, best scores, see "Street life" below. Traffic and police are still separate for each player.
 - **Fast files** (27 Dec 2026, user: "browser mein khulne mein bada time"): Vercel gives this line only 0.15 to 0.35 MB/s per file, jsDelivr 1 to 2.7. `node tools/cdn.mjs` (run by `tools/deploy.sh` after a build) puts the early files of `dist/` (30 MB) on the branch `cdn` of the public repository and points `dist/index.html` at jsDelivr's copy of that commit. `src/retry.js` takes each file from there first and from the game's own address if that fails. jsDelivr allows at most 50 MB per version: `src/fast.js` lists what stays on Vercel (voices, full textures, other cars). Do not get round that limit. No account needed.
 - **Do not run many tests against the live link.** On 26 Dec 2026 Vercel answered this Mac with a "Security Checkpoint" (HTTP 403, `x-vercel-mitigated: challenge`) after a series of speed tests; downloads were slow before that (0.1 to 0.4 MB/s). Test the built `dist/` locally with `serve.mjs`.
 - Never tested: a real phone, vibration on iPhone.
@@ -46,6 +46,15 @@
 - A new file in `public/` is served by the dev server only after `touch src/raipur/plugin.js`.
 
 Realistic open-world driving game (three.js, WebGL2, Rapier physics). Play: double-click `Play.command` (serves `dist/` on port 4200 and opens Chrome).
+- **Street life and playing together** (28 Dec 2026, user: ideas "2 aur 4 mein turant kaam karo"). `src/raipur/life.js` holds it all (`g.life`, saved in `g.life.sv`) and runs the parts:
+  - `food.js` 19 stalls (`STALLS`): chai, poha jalebi, gupchup against the clock; a snack gives faster legs or stronger hits for 2 minutes. `goods.js`, `ground.js`: puddles, wet road, cars slide, splash; umbrellas in `life.js`.
+  - `animals.js` cows on the road (75, 31 of them in a lane; horn makes them get up, cars queue), `cop.js` traffic policemen on their stands (whistle, then a fine).
+  - `fest.js` festivals (`FESTS`: Holi, Diwali, Ganesh visarjan, baaraat with DJ), `gulal.js` colour on people. Menu page "Festivals and games" = `festPanel()` in `ui.js`, key U.
+  - `crew.js` seat in a friend's car, voice chat (microphone only after a press on the button), chor police, best scores of yourself and the friends you played with. A world-wide list needs the backend.
+  - `cricket.js` gully cricket near the start (12 balls, 3 wickets), alone or with a friend bowling.
+  - Models from `tools/sculpt.mjs` -> `public/raipur/sculpt.bin`; look at them with `tools/view.html`. Pictures `public/cg/fest-*.webp` are the game's own.
+  - Tested in headless Chrome, laptop and phone layout, two players on one Mac. Not checked: a real phone, how the sounds and voices are to a person, voice over two different internet connections.
+  - The page is 99.9 MB of the 100 MB that a free Vercel upload takes: make room before adding files.
 
 ## Change something
 1. `npx vite --port 4210` for a live version, edit `src/`.

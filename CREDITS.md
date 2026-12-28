@@ -25,3 +25,16 @@ Car names, logos and shapes of real makers belong to their owners. This copy is 
 
 - `public/raipur/skeleton.bin`, made by `tools/skeleton.mjs` (simplified and sorted into joints) from the bone models of BodyParts3D. BodyParts3D, Copyright © 2008 Life Science Integrated Database Center (Database Center for Life Science) licensed by CC Attribution-Share Alike 2.1 Japan, https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en, http://lifesciencedb.jp/bp3d. Files taken from https://github.com/Kevin-Mattheus-Moerman/BodyParts3D. `skeleton.bin` is shared under the same licence.
 - Posters, blackboards, name plates, stage and all sounds of the school missions (bell, bones, heartbeat) are drawn or made in code. Kabir, Mr Bones, the watchman and the principal are invented.
+
+## Street life, festivals and games with friends (28 Dec 2026)
+
+- Dhol: "DHOL BEAT" by Johnny Kalsi of The Dhol Foundation, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0), https://commons.wikimedia.org/wiki/File:DHOL_BEAT.wav. Edited: two passages joined into a loop, level matched, lightly limited, mono
+- Whistle: "Whistle, plastic #2" by Joseph Sardin, BigSoundBank, CC0, https://bigsoundbank.com/whistle-plastic-2-s1105.html
+- Firecrackers: "Firecrackers for Chinese New Year in Sibu, Sarawak, Malaysia" by Mx. Granger, Wikimedia Commons, CC0, https://commons.wikimedia.org/wiki/File:Firecrackers_for_Chinese_New_Year_in_Sibu,_Sarawak,_Malaysia.webm
+- Fireworks bang: "25 CC0 bang / firework SFX" by rubberduck, OpenGameArt, CC0, https://opengameart.org/content/25-cc0-bang-firework-sfx
+- Rocket: "Fireworks #1" by Joseph Sardin, BigSoundBank, CC0, https://bigsoundbank.com/fireworks-s0831.html
+- Cow: "Cow moos #4" by Joseph Sardin, BigSoundBank, CC0, https://bigsoundbank.com/cow-moos-4-s2384.html
+- Bat on ball: mixed from "Gavel, 1 blow" (https://bigsoundbank.com/gavel-1-blow-s1588.html) and "Golf swing, with a wooden club" (https://bigsoundbank.com/golf-swing-with-a-wooden-club-s0455.html), BigSoundBank, CC0
+- Cheering: "Shouts and Applauses of Teens #1" by DenisChardonnet, BigSoundBank, CC0, https://bigsoundbank.com/shouts-and-applauses-of-teens-1-s0236.html
+- Bell: "Small Bell #3" by GlaneurDeSons, BigSoundBank, CC0, https://bigsoundbank.com/small-bell-3-s0294.html
+- Food stalls, cows, horse, Ganesh idol, DJ truck, lamps, umbrellas and cricket things are modelled in code (`tools/sculpt.mjs`, `src/raipur/`). All shop names are invented.

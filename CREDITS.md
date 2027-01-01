@@ -12,6 +12,7 @@
 - Voices of the people: made with Kokoro-82M (hexgrad), Apache 2.0. No real person is imitated
 - Tyre skid: "Car Tire Squeal Skid Loop", OpenGameArt, CC BY 3.0
 - Crash, door and footstep sounds: "100 CC0 wood metal SFX", "sfx_breaking_and_falling", "sfx_100_v2", OpenGameArt, CC0
+- Dance steps (garba, classical, dhamaal, salsa, mudra, charleston, kick step): CMU Graphics Lab Motion Capture Database, subjects 60, 90, 93 and 94, same terms as the next line; party: Universal Animation Library by Quaternius (CC0)
 - Punches, kicks and falls: CMU Graphics Lab Motion Capture Database. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. BVH conversion by B. Hahne
 - Aiming, reloading and some fight moves: Universal Animation Library 1 and 2 by Quaternius, CC0
 - Gun shots: "Gunshot Sounds" by Tabasco, OpenGameArt, CC0. Punch, swing and reload sounds are made in code

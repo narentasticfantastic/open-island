@@ -1,5 +1,5 @@
 // Hand-modelled landmarks (shapes studied from photos, nothing copied into the scene) and street furniture.
-import * as THREE from 'three'; import { busL } from './busstand.js';
+import { softBox } from './hd.js'; import * as THREE from 'three'; import { busL } from './busstand.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { U, NOISE } from '../gfx.js';
 import { railTex } from './buildings.js'; import { LAMP } from './shared/lamp.js';
@@ -12,7 +12,7 @@ const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector
 // straight-sided frustum with n flat faces; uv = metres so stone panels stay square
 function frustum(n, y0, r0, y1, r1, off = Math.PI/n) { const p = [], nn = [], uv = [], ix = []; const c = r => r / Math.cos(Math.PI/n); for (let i = 0; i < n; i++) { const a = i/n*6.283185+off, b = (i+1)/n*6.283185+off, f = (r, y, t) => [Math.sin(t)*c(r), y, Math.cos(t)*c(r)], o = p.length/3, m = (a+b)/2, sl = (r0-r1)/(y1-y0), k = Math.hypot(1, sl), w0 = r0*Math.tan(Math.PI/n), w1 = r1*Math.tan(Math.PI/n); p.push(...f(r0,y0,a), ...f(r0,y0,b), ...f(r1,y1,b), ...f(r1,y1,a)); for (let q = 0; q < 4; q++) nn.push(Math.sin(m)/k, sl/k, Math.cos(m)/k); uv.push(-w0,y0, w0,y0, w1,y1, -w1,y1); ix.push(o, o+1, o+2, o, o+2, o+3); for (const [y, r, d] of [[y1, r1, 1], [y0, r0, -1]]) { const q = p.length/3; p.push(0, y, 0, ...f(r,y,a), ...f(r,y,b)); for (let z = 0; z < 3; z++) { nn.push(0, d, 0); uv.push(0, 0); } d > 0 ? ix.push(q, q+1, q+2) : ix.push(q, q+2, q+1); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); return g; }
-const box = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y+h/2, z);
+const box = (w, h, d, x = 0, y = 0, z = 0) => softBox(w, h, d).translate(x, y+h/2, z);
 const mesh = (G, g, m, par, cast = true) => { const q = new THREE.Mesh(g, m); q.castShadow = cast; q.receiveShadow = true; par.add(q); return q; };
 
 // a bush made of small leaf sprays; `at(R)` returns [x,y,z,nx,ny,nz] on its surface

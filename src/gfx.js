@@ -2,13 +2,13 @@ import { TOUCH } from './device.js';
 import * as THREE from 'three';
 import { CSM } from 'three/examples/jsm/csm/CSM.js';
 import { FXAAEffect, EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, Effect, EffectAttribute, BlendFunction } from 'postprocessing';
-import { N8AOPostPass } from 'n8ao'; import { LAMP } from './shared/lamp.js'; import { RU, SSR, SSR_AT, PROBE, PROBE_AT, SSS, AirPass, oneSun } from './real.js';
+import { N8AOPostPass } from 'n8ao'; import { LAMP } from './shared/lamp.js'; import { RU, SSR, SSR_AT, PROBE, PROBE_AT, SSS, AirPass, oneSun } from './real.js'; import { HD, HU, GI, GI_AT, Lens } from './raipur/hd.js';
 
 // uniforms shared by every material in the world
 export const U = {
   uTime: { value: 0 }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uFogA: { value: new THREE.Color() }, uFogB: { value: new THREE.Color() },
   uFogK: { value: new THREE.Vector4(.00022, .006, 40, 0) }, uCamW: { value: new THREE.Matrix4() }, uNight: { value: 0 }, uWet: { value: 0 }, uWind: { value: 1 }, uEye: { value: new THREE.Vector3() }, uSky: { value: 1 }, uCab: { value: 0 }, tMir: { value: null }, uMirM: { value: new THREE.Matrix4() }, uMirK: { value: 0 }, uMC: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uMN: { value: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] },
-  ...RU,
+  ...RU, ...(HD ? HU : {}),
 };
 // partly covered MSAA samples can extrapolate into NaN/Inf, which bloom would smear over the whole frame
 const SAFE = '\n{ float sq=gl_FragColor.r+gl_FragColor.g+gl_FragColor.b; if(!(sq>=0.&&sq<400.)) gl_FragColor.rgb=sq>=400.?vec3(60.):vec3(0.); gl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,120.); }\n';
@@ -42,6 +42,7 @@ export class Gfx {
     this.csm.setupMaterial(m); const base = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { base.call(m, s, r); for (const k in U) s.uniforms[k] = U[k]; if (patch) patch(s, r); m.userData.sh = s; const fx = m.userData.fx || ''; let f = s.fragmentShader; const add = (a, b) => { f = f.replace(a, b); };
       if (fx.includes('ssr')) { if (!/uniform mat4 uCamW/.test(f)) add('#include <common>', '#include <common>\nuniform mat4 uCamW;'); add('#include <lights_pars_begin>', '#include <lights_pars_begin>\n#ifdef USE_FOG\nvarying vec3 vFogV;\n#endif\n'+SSR); add('#include <lights_fragment_maps>', SSR_AT(m.userData.ssr || '42.', m.userData.ssrIf || 'true')); }
       if (fx.includes('probe')) { add('#include <common>', '#include <common>\n'+PROBE+(/uniform[^;]*uCab/.test(f) ? '' : ' uniform float uCab;')); add('#include <lights_fragment_end>', PROBE_AT+'#include <lights_fragment_end>'); }
+      if (HD && !fx.includes('nogi')) { if (!/uniform mat4 uCamW/.test(f)) add('#include <common>', '#include <common>\nuniform mat4 uCamW;'); add('#include <lights_pars_begin>', '#include <lights_pars_begin>\n'+GI); add('#include <lights_fragment_end>', GI_AT+'#include <lights_fragment_end>'); }
       for (const k in SSS) if (fx.includes(k)) add('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>'+SSS[k]); s.fragmentShader = f;
       const have = new Set(); for (const q of s.fragmentShader.matchAll(/uniform\s+(?:highp |mediump )?\w+\s+([^;(){}]+);/g)) for (const n of q[1].split(',')) have.add(n.trim()); s.fragmentShader = s.fragmentShader.replace('#include <fog_pars_fragment>', fx.includes('ssr') ? fogPars(have).replace('varying vec3 vFogV;', '') : fogPars(have)); };
     m.customProgramCacheKey = () => key + (m.userData.fx || '') + (m.userData.ssrIf || '') + (patch ? patch.toString().length : 0); return m;
@@ -69,7 +70,7 @@ export class Gfx {
   buildPost() {
     const c = this.composer = new EffectComposer(this.renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 4 });
     c.addPass(new RenderPass(this.scene, this.camera));
-    const ao = this.ao = new N8AOPostPass(this.scene, this.camera, 2, 2); ao.configuration.aoRadius = 2.2; ao.configuration.distanceFalloff = 1.2; ao.configuration.intensity = 2.6; ao.configuration.halfRes = true; ao.configuration.depthAwareUpsampling = true; ao.configuration.gammaCorrection = false; ao.setQualityMode('Performance'); ao.configuration.transparencyAware = false; ao.autoDetectTransparency = false; c.addPass(ao); this.air = new AirPass(this, U, NOISE, LAMP); c.addPass(this.air);
+    const ao = this.ao = new N8AOPostPass(this.scene, this.camera, 2, 2); ao.configuration.aoRadius = 2.2; ao.configuration.distanceFalloff = 1.2; ao.configuration.intensity = 2.6; ao.configuration.halfRes = true; ao.configuration.depthAwareUpsampling = true; ao.configuration.gammaCorrection = false; ao.setQualityMode('Performance'); ao.configuration.transparencyAware = false; ao.autoDetectTransparency = false; c.addPass(ao); this.air = new AirPass(this, U, NOISE, LAMP); c.addPass(this.air); if (HD) { this.lens = new Lens(this); this.lens.enabled = false; c.addPass(this.lens); }
     class Blur extends Effect { constructor() { super('MotionBlur', `uniform float amt; uniform mat4 cIV,cPV; uniform float nearD;
       void mainImage(const in vec4 c,const in vec2 uv,const in float depth,out vec4 o){ if(amt<.0005){ o=c; return; } float z=-getViewZ(depth); float k=smoothstep(nearD,nearD*1.9,z); vec4 w=cIV*vec4(uv*2.-1.,depth*2.-1.,1.); vec4 p=cPV*vec4(w.xyz/w.w,1.); vec2 v=(uv-(p.xy/max(p.w,.01)*.5+.5))*k*amt; float l=length(v*vec2(aspect,1.)); if(l<.0008||p.w<.05){ o=c; return; } v*=min(l,.07)/l; float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); vec3 a=vec3(0.); float s=0.; for(int i=0;i<9;i++){ vec2 q=uv+v*((float(i)+j)/9.-.5); float zz=-getViewZ(readDepth(q)); float ww=smoothstep(nearD*.9,nearD*1.4,zz)+.001; a+=min(texture2D(inputBuffer,q).rgb,vec3(30.))*ww; s+=ww; } o=vec4(a/s,c.a); }`, { attributes: EffectAttribute.DEPTH | EffectAttribute.CONVOLUTION, uniforms: new Map([['amt', new THREE.Uniform(0)], ['cIV', new THREE.Uniform(new THREE.Matrix4())], ['cPV', new THREE.Uniform(new THREE.Matrix4())], ['nearD', new THREE.Uniform(9)], ['ctr', new THREE.Uniform(new THREE.Vector2(.5, .5))]]) }); } }
     class Grade extends Effect { constructor() { super('Grade', `uniform float sat,con,vig,grain,flash; uniform vec3 tint;
@@ -90,13 +91,14 @@ export class Gfx {
   render(dt) { const cam = this.camera; cam.updateMatrixWorld(); const VP = this.VP ||= new THREE.Matrix4(), bu = this.blur.uniforms; VP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); bu.get('cIV').value.copy(VP).invert(); bu.get('cPV').value.copy(U.uPVP.value); { const S = this.csm, tn = this.soft || .02; for (const l of S.lights) { const q = l.shadow.camera; l.shadow.radius = (q.far-q.near)*tn/(q.right-q.left); } } U.uCamW.value.copy(cam.matrixWorld); U.uEye.value.copy(cam.position); this.csm.update(); { const f = this.fr = (this.fr || 0)+1; this.csm.lights.forEach((l, i) => { l.shadow.autoUpdate = false; l.shadow.needsUpdate = i === 0 || (i === 1 ? f%(2*(this.slow || 1)) === 0 : f%(4*(this.slow || 1)) === 1) || f < 6 || !!this.cut; }); this.cut = 0; } this.renderer.info.reset(); this.composer.render(dt); U.uPVP.value.copy(VP); }
 }
 
-// ---------- time of day + weather
+// ---------- time of day + weather (HD: the sun is less glaring because its light also comes back from the street, and the air shows its beams)
 const P = { // sun dir comes from each sky; these are the light rigs
   day:      { sky: 'day', sunI: 10.5, sun: [1, .92, .79], expo: .56, env: 1.15, vol: [.0022, .55, .02, .5], soft: .016, fogA: [.50, .60, .76], fogB: [1.05, .98, .88], fog: .00020, hz: .55, night: 0, minY: 0, sunVis: 1, tint: [1, 1, 1], sat: 1.04 },
   sunset:   { sky: 'sunset', sunI: 14, sun: [1, .60, .27], expo: .68, env: 1.3, fogA: [.66, .52, .47], fogB: [2.6, 1.40, .62], fog: .00030, hz: .40, night: 0, az: Math.PI-.17, el: .285, sunVis: .5, skyGain: 1.35, tint: [1.02, 1, .96], sat: 1.10, vol: [.0050, .75, .022, .60], soft: .026 },
   night:    { sky: 'night', sunI: .55, sun: [.62, .74, 1], expo: .62, env: .16, fogA: [.030, .042, .066], fogB: [.075, .09, .12], fog: .00028, hz: .5, night: 1, minY: .3, sunVis: 0, tint: [.98, 1, 1.05], sat: 1.05, skyGain: .16, vol: [.010, .6, .05, .5], soft: .02, wet: .42 },
   rain:     { sky: 'overcast', sunI: .9, sun: [.85, .92, 1], expo: .74, env: .85, fogA: [.42, .46, .50], fogB: [.50, .53, .56], fog: .00085, hz: .9, night: .25, minY: .5, sunVis: 0, tint: [.98, 1, 1.02], sat: .98, wet: 1, vol: [.004, .3, .015, .4], soft: .05 },
 };
+if (HD) { Object.assign(P.sunset, { sunI: 11.5, vol: [.0029, .74, .030, .58] }); Object.assign(P.day, { sunI: 10.8, vol: [.0014, .6, .022, .52] }); Object.assign(P.night, { vol: [.0042, .7, .075, .5] }); }
 export const MOODS = Object.keys(P);
 export class Mood {
   constructor(g) { this.g = g; this.k = null; this.t = 1; this.cur = {}; this.sunDir = new THREE.Vector3(); }

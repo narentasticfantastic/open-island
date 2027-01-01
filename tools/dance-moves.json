@@ -1,0 +1,13 @@
+[
+ {"name": "bhangra", "hand": "bhangra", "fist": 0.12},
+ {"name": "nagin", "hand": "nagin", "fist": 0.0},
+ {"name": "thumka", "hand": "thumka", "fist": 0.18},
+ {"name": "classical", "src": "94_01.bvh", "loop": [1.2, 4, 7, 12], "fist": 0.05},
+ {"name": "mudra", "src": "94_05.bvh", "loop": [1.2, 5, 8, 13], "fist": 0.05},
+ {"name": "folk", "src": "94_06.bvh", "loop": [1.2, 3.5, 5, 10], "fist": 0.1},
+ {"name": "squat", "src": "94_07.bvh", "loop": [1.3, 4, 6.5, 12], "fist": 0.1},
+ {"name": "kicks", "src": "90_31.bvh", "loop": [2.7, 4.2, 5, 7.6], "fist": 0.3, "air": 0},
+ {"name": "salsa", "src": "60_08.bvh", "loop": [2, 5, 6.5, 11], "fist": 0.25},
+ {"name": "charleston", "src": "93_05.bvh", "loop": [0.4, 1.4, 2.4, 4.3], "fist": 0.25},
+ {"name": "party", "src": "ual1.glb", "clip": "Dance_Loop", "fist": 0.25}
+]

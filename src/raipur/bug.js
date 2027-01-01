@@ -1,7 +1,7 @@
 // "Report a bug": the player writes one line, the game adds what a developer needs. Nothing is sent by itself: the player shares or copies the text.
 import { haptic } from '../device.js';
 // address of a server that takes reports, once there is one: POST { text, info }
-const ENDPOINT = ''; const ISSUES = 'https://github.com/narentasticfantastic/open-island/issues/new';
+const ENDPOINT = ''; const ISSUES = 'https://github.com/narentasticfantastic/36GARH-Metaverse/issues/new';
 const ERR = []; const note = m => { m = String(m).replace(/https?:\/\/[^\s)]*\//g, '').slice(0, 220); if (ERR.at(-1) !== m) ERR.push(m); if (ERR.length > 5) ERR.shift(); };
 addEventListener('error', e => { if (e.message) note(`${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})`); }); addEventListener('unhandledrejection', e => note('Promise: '+(e.reason?.message || e.reason)));
 let fps = 60, last = 0; const tick = t => { const d = t-last; last = t; if (d > 0 && d < 500) fps += (1000/d-fps)*.03; requestAnimationFrame(tick); }; requestAnimationFrame(tick); let seen = 60;

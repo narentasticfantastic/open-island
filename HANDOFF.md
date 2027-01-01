@@ -100,7 +100,7 @@ Indian setting (autos, cows, dhabas), AI characters that talk Hindi and remember
 
 ## Online (25 Dec 2026)
 
-- Code: https://github.com/narentasticfantastic/open-island (public). `raw/` (639 MB of original downloads), `raipur-sample/` and the user's MP3s are not in it.
+- Code: https://github.com/narentasticfantastic/36GARH-Metaverse (public; called `open-island` until 1 Jan 2027, GitHub forwards the old address as long as no new project takes that name). The Vercel project and its link are still called `open-island`. `raw/` (639 MB of original downloads), `raipur-sample/` and the user's MP3s are not in it.
 - Live: https://open-island.vercel.app (Vercel project `open-island`, public). Publish with `tools/deploy.sh` after `npx vite build`. The upload limit is about 100 MB and the site is 99.2 MB with both maps.
 - The live version has both maps, Open Island and Raipur.
 

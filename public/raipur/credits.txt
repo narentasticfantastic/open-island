@@ -1,6 +1,6 @@
 # Raipur map credits
 
-- Map data: (c) OpenStreetMap contributors, Open Database License (ODbL), https://www.openstreetmap.org/copyright. Road lines, lakes, parks, mapped building outlines and place positions come from it. The derived map files in this folder (data.pack, map.webp) are under the same licence.
+- Map data: (c) OpenStreetMap contributors, Open Database License (ODbL), https://www.openstreetmap.org/copyright. Road lines, lakes, parks, mapped building outlines and place positions come from it. The derived map files in this folder (data.pack, map pictures) are under the same licence.
 - Clock tower, Jai Stambh, national flag pole, auto-rickshaw, motorcycles, buildings, signs, lamps and railings: modelled in code for this game.
 - All shop names and hoardings are invented.
 - Fonts Teko and Mukta: Ek Type, SIL Open Font License 1.1

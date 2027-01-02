@@ -13,6 +13,17 @@
 - Way to find such faults: compare what is drawn at 1 m height with the physics rays from many spots, and take a picture of each difference.
 - Not tested: real phone, real gamepad, two real players.
 
+## NIT Raipur and GE Road west (2 Jan 2027, committed, not live)
+User: the whole campus with the roads round it, every building open to walk in. New land: GE Road from Jaistambh to Amanaka, the campus, Nalanda Parisar, the auditorium, houses round them.
+- `src/raipur/nit-plan.js`: where everything stands (plain numbers, also read by the bake). `nit-kit.js`: builder for a wing (`wing`: corridor, rooms, stairs), a hall (`hall`), furniture, lazy building. `nit.js`: the campus. 133 pieces; a shell is built within 900 m, its rooms within 80 m (phone less), and thrown away when far.
+- Rooms: `[from, to, kind, 'Name|Department', open]`; kinds are the keys of `FURN` plus stair, pass, wc. About a third of the hostel rooms are open, girls' hostel rooms are locked.
+- From OpenStreetMap: streets, campus outline, hostels' outlines, names of places. Looked at on photos: gate, front wing, tower, drum, class rooms, library, canteen, Nalanda from outside. **Made up**: which room is where, lecture hall numbers, hostel rooms, mess, guest house, dispensary, bank, sports hall, workshops, inside of Nalanda and of the computer centre. The auditorium and the colleges next door are outside only.
+- Map data: `cd raipur-sample; node tools/bake.mjs; cd ..; node src/raipur/bake-nav.mjs; node src/raipur/clean-marks.mjs; node raipur-sample/tools/keep-signals.mjs; node src/raipur/pack.mjs` (about 2.5 minutes). Old data is in `raipur-sample/data/keep`. `CITY.x0` in shared/layout.js is the west edge.
+- Map picture: `ONLY=map-west node tools/satellite.mjs`, then `ONLY=map-wide` (never both at once).
+- Checks: `g.W.nit.ways` (452 doors, corridors) and `g.W.nit.climbs` (34 stairs) list every way for a test; all doors were free, 17 stairs were climbed with real keys. 60 pictures a second on the Mac and in the phone size. Random buttons: no error.
+- **dist is now 99.8 MB, the limit is 100**: the next new thing needs room first (for example the big map pictures or unused models).
+- Not tested: a real phone. Phone memory grew (ground texture 3545 x 2360).
+
 ## Now (28 Dec 2026, read this first; older sections below describe how it was before)
 
 - The game is called **36GARH Metaverse** in the uncommitted work (live it is still CG Verse) and has one map, Raipur. `index.html` is the game, `raipur.html` only forwards to it. `island.html` and the island's `src/` files are kept but not built.

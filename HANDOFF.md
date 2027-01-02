@@ -9,6 +9,8 @@
 - **Plane** (plane.js `steps`): the stairs drive away with their own solid when you board.
 - **Hair** (hair.js): one pattern over hair strips and painted scalp, for 5 characters.
 - People stop at the kerb; cars give way at junctions; trees change near/far in a narrower band.
+- **Third round, same day**: `edgewall.js` draws a compound wall where the map stops (before, an unseen solid). A walker goes round parked bikes, bins and poles (`round` in player.js). A small junction without signals is entered only when it is free (`busy` in traffic.js); cars inside each other at Gudhiyari: 26 s -> 1 s in 2 minutes.
+- Way to find such faults: compare what is drawn at 1 m height with the physics rays from many spots, and take a picture of each difference.
 - Not tested: real phone, real gamepad, two real players.
 
 ## Now (28 Dec 2026, read this first; older sections below describe how it was before)

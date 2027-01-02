@@ -1,5 +1,16 @@
 # CG Verse (was Open Island): handoff (26 Dec 2026)
 
+## Second bug round (2 Jan 2027, committed, not live)
+- **Quality** (main.js): on computers only the picture scale changes, one step down after slow windows, up only in pause. Effects never switch during play. FXAA always on.
+- **Shadows** (real.js): 8 looks for the blocker, the first at the very point (thin bodies had dots of light in their shadow).
+- **Church + shops opposite the school** (church.js, schoolfront.js): `S.box` with yaw `TH` takes the **t half first**. It was the other way round, so every invisible wall was turned by 90 degrees. `floor()` in both files lays walkable ground where the plot is drawn higher than the street, with low slopes at the open edges.
+- **Parked cars** (traffic.js `settle`): near the player they are set on the real ground under them. `W.lift(x, z)` gives the first height.
+- **Bonnet camera** (player.js `HOOD`): one spot per vehicle that is not a car. Keep the line `export const EYE = {};` as it is, plugin.js looks for it.
+- **Plane** (plane.js `steps`): the stairs drive away with their own solid when you board.
+- **Hair** (hair.js): one pattern over hair strips and painted scalp, for 5 characters.
+- People stop at the kerb; cars give way at junctions; trees change near/far in a narrower band.
+- Not tested: real phone, real gamepad, two real players.
+
 ## Now (28 Dec 2026, read this first; older sections below describe how it was before)
 
 - The game is called **36GARH Metaverse** in the uncommitted work (live it is still CG Verse) and has one map, Raipur. `index.html` is the game, `raipur.html` only forwards to it. `island.html` and the island's `src/` files are kept but not built.

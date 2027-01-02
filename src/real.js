@@ -14,14 +14,16 @@ export const UNDER_AT = `reflectedLight.indirectDiffuse*=UA; reflectedLight.indi
   #if NUM_DIR_LIGHT_SHADOWS == 3
   float shTap(int i,vec2 u){ return i==0?textureLod(directionalShadowMap[0],u,0.).r:i==1?textureLod(directionalShadowMap[1],u,0.).r:textureLod(directionalShadowMap[2],u,0.).r; }
   // one sun, one lookup: pick the cascade (dithered at the seams), then filter
-  float sunShadow(float depth,vec2 e0,vec2 e1){ float nz=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); float k=1.+nz*.12; int i=depth*k<e0.y?0:depth*k<e1.y?1:2; vec4 sc=i==0?vDirectionalShadowCoord[0]:i==1?vDirectionalShadowCoord[1]:vDirectionalShadowCoord[2]; vec3 pr=i==0?vec3(directionalLightShadows[0].shadowBias,directionalLightShadows[0].shadowRadius,directionalLightShadows[0].shadowMapSize.x):i==1?vec3(directionalLightShadows[1].shadowBias,directionalLightShadows[1].shadowRadius,directionalLightShadows[1].shadowMapSize.x):vec3(directionalLightShadows[2].shadowBias,directionalLightShadows[2].shadowRadius,directionalLightShadows[2].shadowMapSize.x);
+  float sunRaw(float depth,vec2 e0,vec2 e1){ float nz=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); float k=1.+nz*.12; int i=depth*k<e0.y?0:depth*k<e1.y?1:2; vec4 sc=i==0?vDirectionalShadowCoord[0]:i==1?vDirectionalShadowCoord[1]:vDirectionalShadowCoord[2]; vec3 pr=i==0?vec3(directionalLightShadows[0].shadowBias,directionalLightShadows[0].shadowRadius,directionalLightShadows[0].shadowMapSize.x):i==1?vec3(directionalLightShadows[1].shadowBias,directionalLightShadows[1].shadowRadius,directionalLightShadows[1].shadowMapSize.x):vec3(directionalLightShadows[2].shadowBias,directionalLightShadows[2].shadowRadius,directionalLightShadows[2].shadowMapSize.x);
     vec3 c=sc.xyz/sc.w; if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.) return 1.;
     float tx=1./pr.z; vec3 c0=vDirectionalShadowCoord[0].xyz; vec3 dx=dFdx(c0), dy=dFdy(c0); float det=dx.x*dy.y-dx.y*dy.x; vec2 pl=abs(det)>1e-14?vec2(dy.y*dx.z-dx.y*dy.z,dx.x*dy.z-dy.x*dx.z)/det:vec2(0.); pl=clamp(pl*(pr.y>0.?directionalLightShadows[0].shadowRadius/pr.y:1.),-1.2,1.2);
     float ph=6.2831853*nz; float R=max(pr.y*.028,tx*2.5); float z=c.z+pr.x;
-    float bs=0.,bn=0.; for(int q=0;q<6;q++){ float r=sqrt((float(q)+.5)/6.),t=float(q)*2.3999632+ph; vec2 o=vec2(cos(t),sin(t))*r*R; float d=shTap(i,c.xy+o); if(d<z+min(0.,dot(o,pl))-tx*.02){ bs+=d; bn+=1.; } }
-    if(bn<.5) return 1.; if(bn>5.5) return 0.; float w=clamp((c.z-bs/bn)*pr.y,tx*1.3,R*1.6); float N=max(uShN,6.),s=0.;
+    float bs=0.,bn=0.; for(int q=0;q<8;q++){ float r=sqrt(float(q)/7.5),t=float(q)*2.3999632+ph; /* the first look is at the very point, or a thin body gets holes of light in its shadow */ vec2 o=vec2(cos(t),sin(t))*r*R; float d=shTap(i,c.xy+o); if(d<z+min(0.,dot(o,pl))-tx*.02){ bs+=d; bn+=1.; } }
+    if(bn<.5) return 1.; if(bn>7.5) return 0.; float w=clamp((c.z-bs/bn)*pr.y,tx*1.3,R*.92); /* never wider than the search, or the rim breaks into dots */ float N=max(uShN,6.),s=0.;
     for(int q=0;q<20;q++){ if(float(q)>=N) break; float r=sqrt((float(q)+.5)/N),t=float(q)*2.3999632+ph; vec2 o=vec2(cos(t),sin(t))*r*w; s+=step(z+min(0.,dot(o,pl)),shTap(i,c.xy+o)); }
     return s/N; }
+  // four neighbours share their lookups: a quarter of the grain at no cost
+  float sunShadow(float depth,vec2 e0,vec2 e1){ float s=sunRaw(depth,e0,e1); vec2 q=mod(floor(gl_FragCoord.xy),2.)-.5; s-=dFdx(s)*q.x; s-=dFdy(s)*q.y; return clamp(s,0.,1.); }
   #endif
   ` + T.slice(b); }
 

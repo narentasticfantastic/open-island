@@ -45,7 +45,7 @@ function shapes() { if (GEO) return GEO; const B = mesher(), G1 = mesher(), G2 =
   return GEO = [B.geo(), G1.geo(), G2.geo()]; }
 const HEAD = `uniform vec3 uA,uB,uT; uniform sampler2D tL; uniform float uFan,uRpm,uIn,uNight; varying vec3 vP,vW2; varying float vD; varying vec3 vNl; ${NOISE} ${LAMP}
  float ro,me,gls,FF; float lx(float d,float w){ return clamp((w-abs(d))/FF+.5,0.,1.)*min(1.,2.*w/FF); } float rr(vec2 q,vec2 h,float r){ vec2 z=abs(q)-h+r; return length(max(z,0.))+min(max(z.x,z.y),0.)-r; } float fl(float d){ return clamp(.5-d/FF,0.,1.); }`;
-const COL = `{ int id=int(vD+.5); vec3 p=vP; FF=max(length(fwidth(p))*.7,.0008); vec3 c=vec3(.84,.85,.86); ro=.24; me=0.; gls=0.; float sd=p.x>0.?1.:-1.; float dirt=fb(p.xz*vec2(1.3,.35)+p.y);
+const COL = `{ int id=int(vD+.5); vec3 p=vP; FF=max(length(fwidth(p))*.7,.0008); vec3 c=vec3(.67,.68,.69); ro=.24; me=0.; gls=0.; float sd=p.x>0.?1.:-1.; float dirt=fb(p.xz*vec2(1.3,.35)+p.y);
  if(id==0){ // body
   float s=p.z+7.6+(p.y-3.6)*1.75+.35*sin(p.y*1.1); float up=smoothstep(1.7,2.6,p.y);
   float belly=fl((p.y-2.35)-.03*(p.z+4.)*step(p.z,-4.)*-1.); c=mix(c,vec3(.47,.49,.51),belly*.75);

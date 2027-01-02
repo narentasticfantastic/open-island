@@ -84,7 +84,7 @@ export class Gfx {
   smooth(on) { this.aa.enabled = on; this.aa.renderToScreen = on; this.final.renderToScreen = !on; }
   setQuality(q) {
     this.quality = q; const o = { low: [TOUCH ? 3 : 1, 1024, 0, 0, TOUCH ? 130 : 200], medium: [TOUCH ? 3 : 1.15, 2048, 2, 1, 300], high: [TOUCH ? 3 : 1.5, 2048, 2, 1, 420], ultra: [2, 4096, 4, 1, 600] }[q]; this.maxPR = o[0]; this.composer.multisampling = o[2]; this.composer.outputBuffer.dispose(); this.composer.outputBuffer.samples = 0; this.ao.enabled = !!o[3]; this.ao.configuration.halfRes = q !== 'ultra';
-    this.csm.maxFar = o[4]; this.csm.shadowMapSize = o[1]; for (const l of this.csm.lights) { l.shadow.mapSize.set(o[1], o[1]); l.shadow.map?.dispose(); l.shadow.map = null; } this.csm.updateFrustums(); this.scale = 1; this.slow = 1; this.resize();
+    this.csm.maxFar = o[4]; this.csm.shadowMapSize = o[1]; for (const l of this.csm.lights) { l.shadow.mapSize.set(o[1], o[1]); l.shadow.map?.dispose(); l.shadow.map = null; } this.csm.updateFrustums(); this.cut = 1; this.scale = 1; this.slow = 1; this.resize();
   }
   resize() { const w = innerWidth, h = innerHeight; this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); const mp = (TOUCH ? { low: .8, medium: 1.05, high: 1.5, ultra: 2 } : { low: 1.0, medium: 1.5, high: 2.1, ultra: 3.6 })[this.quality] || 2; const pr = Math.min(devicePixelRatio, this.maxPR || 1.4, Math.sqrt(mp*1e6/(w*h))) * this.scale; this.renderer.setPixelRatio(pr); this.composer.setSize(w, h); this.csm.updateFrustums(); }
   setSun(dir, col, inten) { this.csm.lightDirection.copy(dir).negate(); for (const l of this.csm.lights) { l.color.copy(col); l.intensity = inten; } }
@@ -103,7 +103,7 @@ export const MOODS = Object.keys(P);
 export class Mood {
   constructor(g) { this.g = g; this.k = null; this.t = 1; this.cur = {}; this.sunDir = new THREE.Vector3(); }
   read(k) { const p = P[k], s = this.g.skies[p.sky].info.sun, d = new THREE.Vector3(...s); d.y = Math.max(d.y, p.minY || 0); let rot = 0; if (p.az !== undefined) { const f0 = Math.atan2(s[2], s[0]); d.set(Math.sin(p.az)*Math.cos(p.el), Math.sin(p.el), Math.cos(p.az)*Math.cos(p.el)); rot = f0-Math.atan2(d.z, d.x); } d.normalize(); return { ...p, dir: d, rot, wet: p.wet || 0, skyGain: p.skyGain || 1 }; }
-  set(k, instant) { if (this.k === k) return; this.from = this.k ? { ...this.cur, dir: this.sunDir.clone() } : null; this.fk = this.k; this.k = k; this.to = this.read(k); this.t = instant || !this.from ? 1 : 0; this.swapped = false; this.apply(this.t); }
+  set(k, instant) { if (this.k === k) return; this.from = this.k ? { ...this.cur, dir: this.sunDir.clone() } : null; if (!(this.t < .5 && this.fk)) this.fk = this.k; this.k = k; this.to = this.read(k); this.t = instant || !this.from ? 1 : 0; this.swapped = false; this.apply(this.t); }
   update(dt) { if (this.t < 1) { this.t = Math.min(1, this.t + dt / 5); this.apply(this.t); } const w = U.uWet; w.value += ((this.to.wet) - w.value) * Math.min(1, dt * .25); }
   apply(t) {
     const g = this.g, a = this.from || this.to, b = this.to, s = t * t * (3 - 2 * t), L = (x, y) => x + (y - x) * s, c = this.cur, A = (x, y) => x.map((v, i) => L(v, y[i]));

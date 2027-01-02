@@ -36,6 +36,7 @@ export class Car {
   step(h) { this.sync(); this.tame(h); const s = this.s, I = this.in, m = s.m, v = this.v, av = Math.abs(v), ph = this.ph; let th = I.th, br = I.br;
     // auto forward/reverse on one pair of pedals
     if (br > .05 && v < 1.2 && th < .05) this.rev = true; if (th > .05 && v > -1.2) this.rev = false; if (this.rev) { const t = th; th = br*.75; br = t; if (v < -11) th = 0; } else if (v < -.8 && th > 0) { br = th; th = 0; }
+    if (th < .02 && br < .02 && av < 1 && !this.air) br = .45; /* nearly stopped and no pedal: the foot rests on the brake, so it does not creep down a kerb */
     this.slide(h, th);
     // speed-sensitive steering with a little counter-steer help
     const A = this.arc, slipA = av > 4 ? Math.atan2(this.vl, av) : 0, lat = s.mu*G9*(1-.22*ph.wet)*(1+GA*A); let mx = Math.min(.62, Math.atan(this.L*lat*1.02/Math.max(v*v, 1))+.055+.02*Math.min(1, av/30)+.03*A); if (I.hb) mx = Math.min(.62, mx*1.6); let tgt = I.st*mx; if (v > 5 && !this.air) { const sl = A ? Math.sign(slipA)*Math.max(0, Math.abs(slipA)-.10*A) : slipA; tgt += cl(sl*.72*this.assist, -.5, .5); } tgt = cl(tgt, -.62, .62); const rate = (Math.abs(tgt) < Math.abs(this.steer) || tgt*this.steer < 0 ? 5.5 : 3.1)*(1+.6*A)*(I.raw ? 3 : 1)*(1-.35*Math.min(1, av/70)); if (A && !I.hb && v > 10) th *= 1-.38*A*(1-this.dk)*Math.min(1, Math.abs(I.st)*1.1)*cl((v-10)/14, 0, 1); this.steer += cl(tgt-this.steer, -rate*h, rate*h);
